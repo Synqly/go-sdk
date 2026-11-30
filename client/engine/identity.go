@@ -1655,7 +1655,7 @@ type QueryIdentityAuditLogResponse struct {
 	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
 	// Cursor to use to retrieve the next page of results
 	Cursor string `json:"cursor" url:"cursor"`
-	// List of events from the audit log. Each event will be one of the OCSF Types Account Change, Authentication, or Group Management.
+	// List of events from the audit log, as OCSF events. The classes returned vary by provider.
 	Result []*Event `json:"result" url:"result"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
