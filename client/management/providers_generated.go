@@ -651,6 +651,7 @@ func (a *AppSecTenable) String() string {
 var (
 	appSecVeracodeFieldCredential = big.NewInt(1 << 0)
 	appSecVeracodeFieldRegion     = big.NewInt(1 << 1)
+	appSecVeracodeFieldUrl        = big.NewInt(1 << 2)
 )
 
 type AppSecVeracode struct {
@@ -658,6 +659,8 @@ type AppSecVeracode struct {
 	Credential *VeracodeCredential `json:"credential" url:"credential"`
 	// The region that matches your Veracode account (US or EU).
 	Region VeracodeRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. When set, it replaces the URL the Region selects.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -678,6 +681,13 @@ func (a *AppSecVeracode) GetRegion() VeracodeRegion {
 		return ""
 	}
 	return a.Region
+}
+
+func (a *AppSecVeracode) GetUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Url
 }
 
 func (a *AppSecVeracode) GetExtraProperties() map[string]interface{} {
@@ -706,6 +716,13 @@ func (a *AppSecVeracode) SetCredential(credential *VeracodeCredential) {
 func (a *AppSecVeracode) SetRegion(region VeracodeRegion) {
 	a.Region = region
 	a.require(appSecVeracodeFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecVeracode) SetUrl(url *string) {
+	a.Url = url
+	a.require(appSecVeracodeFieldUrl)
 }
 
 func (a *AppSecVeracode) UnmarshalJSON(data []byte) error {
@@ -25586,7 +25603,7 @@ type ProviderConfig struct {
 	//
 	// **This provider is for on-premise installations of OpenText Application Security. For the SaaS product, please use the OpenText Core Application Security provider.**
 	//
-	// As this provider is for an on-premise only product, either a Synqly Bridge Agent must be used or the OpenText Application Security installation must be accessible from a public URL.
+	// As this provider is for an on-premise only product, either a Synqly Bridge Agent must be used or the OpenText Application Security installation must be accessible from a public URL. For more information on using a Synqly Bridge Agent, see the [Synqly Bridge Agent documentation](https://docs.synqly.com/bridge/agent-setup).
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/opentext-applicationsecurity-appsec-setup)
 	AppsecOpentextApplicationSecurity *AppsecOpenTextApplicationSecurity
@@ -49660,7 +49677,7 @@ func (a *AppsecHclAppScanOnCloud) String() string {
 //
 // **This provider is for on-premise installations of OpenText Application Security. For the SaaS product, please use the OpenText Core Application Security provider.**
 //
-// As this provider is for an on-premise only product, either a Synqly Bridge Agent must be used or the OpenText Application Security installation must be accessible from a public URL.
+// As this provider is for an on-premise only product, either a Synqly Bridge Agent must be used or the OpenText Application Security installation must be accessible from a public URL. For more information on using a Synqly Bridge Agent, see the [Synqly Bridge Agent documentation](https://docs.synqly.com/bridge/agent-setup).
 //
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/opentext-applicationsecurity-appsec-setup)
 var (
@@ -49674,10 +49691,6 @@ type AppsecOpenTextApplicationSecurity struct {
 	// Base URL for the OpenText Application Security API. This URL should
 	// be the same as the URL used to access the OpenText Application
 	// Security web interface.
-	//
-	// **If a Synqly Bridge Agent is not used, this URL must be a publically accessible**
-	//
-	// For more information on using a Synqly Bridge Agent, see the [Synqly Bridge Agent documentation](https://docs.synqly.com/bridge/agent-setup).
 	Url string `json:"url" url:"url"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
