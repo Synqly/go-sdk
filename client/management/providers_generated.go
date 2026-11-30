@@ -792,6 +792,7 @@ func (a AppsecOpentextCoreApplicationSecurityDataset) Ptr() *AppsecOpentextCoreA
 var (
 	appsecAmazonInspectorFieldCredential = big.NewInt(1 << 0)
 	appsecAmazonInspectorFieldRegion     = big.NewInt(1 << 1)
+	appsecAmazonInspectorFieldUrl        = big.NewInt(1 << 2)
 )
 
 type AppsecAmazonInspector struct {
@@ -799,6 +800,8 @@ type AppsecAmazonInspector struct {
 	Credential *AwsProviderCredential `json:"credential" url:"credential"`
 	// The [AWS region](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) to use for the Amazon Inspector provider.
 	Region AwsRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. Requests are still signed for the selected Region, so choose the Region this endpoint serves.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -819,6 +822,13 @@ func (a *AppsecAmazonInspector) GetRegion() AwsRegion {
 		return ""
 	}
 	return a.Region
+}
+
+func (a *AppsecAmazonInspector) GetUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Url
 }
 
 func (a *AppsecAmazonInspector) GetExtraProperties() map[string]interface{} {
@@ -847,6 +857,13 @@ func (a *AppsecAmazonInspector) SetCredential(credential *AwsProviderCredential)
 func (a *AppsecAmazonInspector) SetRegion(region AwsRegion) {
 	a.Region = region
 	a.require(appsecAmazonInspectorFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppsecAmazonInspector) SetUrl(url *string) {
+	a.Url = url
+	a.require(appsecAmazonInspectorFieldUrl)
 }
 
 func (a *AppsecAmazonInspector) UnmarshalJSON(data []byte) error {
