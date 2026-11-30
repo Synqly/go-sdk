@@ -137,6 +137,9 @@ func (r *Retrier) run(
 
 	if r.shouldRetry(response) {
 		defer func() { _ = response.Body.Close() }()
+		if retryAttempt+1 >= maxRetryAttempts {
+			return nil, decodeError(response, errorDecoder)
+		}
 
 		delay, err := r.retryDelay(response, retryAttempt)
 		if err != nil {
