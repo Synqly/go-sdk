@@ -408,6 +408,7 @@ var (
 	appSecSnykFieldCredential     = big.NewInt(1 << 0)
 	appSecSnykFieldOrganizationId = big.NewInt(1 << 1)
 	appSecSnykFieldRegion         = big.NewInt(1 << 2)
+	appSecSnykFieldUrl            = big.NewInt(1 << 3)
 )
 
 type AppSecSnyk struct {
@@ -417,6 +418,8 @@ type AppSecSnyk struct {
 	OrganizationId string `json:"organization_id" url:"organization_id"`
 	// The data region that the Snyk organization is hosted in. This value can be found in the Snyk URL and on the Snyk login page. For more information, see the [Snyk documentation](https://docs.snyk.io/snyk-data-and-governance/regional-hosting-and-data-residency#regional-urls).
 	Region SnykRegion `json:"region" url:"region"`
+	// Base URL for custom or proxied environments. When set, it replaces the base URL the data region selects; a data region is still required. Works with a token credential only; leave it unset to use an OAuth client credential.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -444,6 +447,13 @@ func (a *AppSecSnyk) GetRegion() SnykRegion {
 		return ""
 	}
 	return a.Region
+}
+
+func (a *AppSecSnyk) GetUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Url
 }
 
 func (a *AppSecSnyk) GetExtraProperties() map[string]interface{} {
@@ -479,6 +489,13 @@ func (a *AppSecSnyk) SetOrganizationId(organizationId string) {
 func (a *AppSecSnyk) SetRegion(region SnykRegion) {
 	a.Region = region
 	a.require(appSecSnykFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecSnyk) SetUrl(url *string) {
+	a.Url = url
+	a.require(appSecSnykFieldUrl)
 }
 
 func (a *AppSecSnyk) UnmarshalJSON(data []byte) error {
