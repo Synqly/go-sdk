@@ -231,7 +231,7 @@ func (c *Client) GetGroupMembers(
     return response.Body, nil
 }
 
-// Reenables a disabled user in the identity system based on user ID.
+// Re-enables any disabled user, however they were disabled, including in the vendor's own console. What enabling means for a provider is described in the provider's capabilities.
 func (c *Client) EnableUser(
     ctx context.Context,
     userId engine.UserId,
@@ -250,7 +250,7 @@ func (c *Client) EnableUser(
     return nil
 }
 
-// Disables a user in the identity system based on user ID.
+// Disables a user so they can no longer sign in. Enable User reverses it. What disabling means for a provider, such as suspending, deactivating or blocking sign-in, is described in the provider's capabilities.
 func (c *Client) DisableUser(
     ctx context.Context,
     userId engine.UserId,
