@@ -23,9 +23,9 @@ type AdditionalMapping struct {
 	Resource ResourceId `json:"resource" url:"resource"`
 	// The actions that this mapping applies to. At least one action must be specified.
 	Actions []ActionId `json:"actions" url:"actions"`
-	// The dot-separated path to the field in the source data coming from the provider. Use `\.` to escape literal dots in the field name.
+	// The dot-separated path to the field in the source data coming from the provider. A backslash starts an escape: `\.` for a literal dot in a field name and `\\` for a backslash. A path with an invalid escape is rejected. When `literal` is true, this is the value itself, used exactly as written.
 	Source string `json:"source" url:"source"`
-	// The dot-separated path to where the data should reside in the custom fields object when data is returned from the provider.
+	// The dot-separated path to where the data should reside in the custom fields object when data is returned from the provider. It takes the same escapes as a `source` path.
 	Destination string `json:"destination" url:"destination"`
 	// When true, the value in 'source' is treated as a literal value rather than a mapping. This allows adding static values to custom fields. Default: false
 	Literal *bool `json:"literal,omitempty" url:"literal,omitempty"`
