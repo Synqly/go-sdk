@@ -523,7 +523,7 @@ type QueryIdentityPoliciesRequest struct {
 	Limit *int `json:"-" url:"limit,omitempty"`
 	// Start search from cursor position.
 	Cursor *string `json:"-" url:"cursor,omitempty"`
-	// Not supported on this endpoint; any value returns 400. Policies are returned in the provider's documented kind order.
+	// An `order` is ignored. Policies come back in the provider's own kind order, and the response carries a problem in `messages` saying so.
 	Order []*string `json:"-" url:"order,omitempty"`
 	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/identity/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
 	Filter []*string `json:"-" url:"filter,omitempty"`
