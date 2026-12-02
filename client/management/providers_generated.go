@@ -7974,6 +7974,7 @@ var (
 	cloudSecurityUpwindFieldCredential     = big.NewInt(1 << 0)
 	cloudSecurityUpwindFieldOrganizationId = big.NewInt(1 << 1)
 	cloudSecurityUpwindFieldRegion         = big.NewInt(1 << 2)
+	cloudSecurityUpwindFieldUrl            = big.NewInt(1 << 3)
 )
 
 type CloudSecurityUpwind struct {
@@ -7983,6 +7984,8 @@ type CloudSecurityUpwind struct {
 	OrganizationId string `json:"organization_id" url:"organization_id"`
 	// Region used to determine the OAuth audience for token requests.
 	Region UpwindRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. When set, it replaces the regional API host.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -8010,6 +8013,13 @@ func (c *CloudSecurityUpwind) GetRegion() UpwindRegion {
 		return ""
 	}
 	return c.Region
+}
+
+func (c *CloudSecurityUpwind) GetUrl() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Url
 }
 
 func (c *CloudSecurityUpwind) GetExtraProperties() map[string]interface{} {
@@ -8045,6 +8055,13 @@ func (c *CloudSecurityUpwind) SetOrganizationId(organizationId string) {
 func (c *CloudSecurityUpwind) SetRegion(region UpwindRegion) {
 	c.Region = region
 	c.require(cloudSecurityUpwindFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CloudSecurityUpwind) SetUrl(url *string) {
+	c.Url = url
+	c.require(cloudSecurityUpwindFieldUrl)
 }
 
 func (c *CloudSecurityUpwind) UnmarshalJSON(data []byte) error {
