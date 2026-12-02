@@ -18667,10 +18667,13 @@ func (i *IdentityGoogleMock) String() string {
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/greenhouse-identity-setup)
 var (
 	identityGreenhouseFieldCredential = big.NewInt(1 << 0)
+	identityGreenhouseFieldUrl        = big.NewInt(1 << 1)
 )
 
 type IdentityGreenhouse struct {
 	Credential *GreenhouseCredential `json:"credential" url:"credential"`
+	// Base URL for the Greenhouse Harvest API. Only necessary for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -18684,6 +18687,13 @@ func (i *IdentityGreenhouse) GetCredential() *GreenhouseCredential {
 		return nil
 	}
 	return i.Credential
+}
+
+func (i *IdentityGreenhouse) GetUrl() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Url
 }
 
 func (i *IdentityGreenhouse) GetExtraProperties() map[string]interface{} {
@@ -18705,6 +18715,13 @@ func (i *IdentityGreenhouse) require(field *big.Int) {
 func (i *IdentityGreenhouse) SetCredential(credential *GreenhouseCredential) {
 	i.Credential = credential
 	i.require(identityGreenhouseFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityGreenhouse) SetUrl(url *string) {
+	i.Url = url
+	i.require(identityGreenhouseFieldUrl)
 }
 
 func (i *IdentityGreenhouse) UnmarshalJSON(data []byte) error {
