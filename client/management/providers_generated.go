@@ -17618,10 +17618,13 @@ func (i IdentityPingOneDataset) Ptr() *IdentityPingOneDataset {
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ashby-identity-setup)
 var (
 	identityAshbyFieldCredential = big.NewInt(1 << 0)
+	identityAshbyFieldUrl        = big.NewInt(1 << 1)
 )
 
 type IdentityAshby struct {
 	Credential *AshbyCredential `json:"credential" url:"credential"`
+	// Base URL for the Ashby API, for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -17635,6 +17638,13 @@ func (i *IdentityAshby) GetCredential() *AshbyCredential {
 		return nil
 	}
 	return i.Credential
+}
+
+func (i *IdentityAshby) GetUrl() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Url
 }
 
 func (i *IdentityAshby) GetExtraProperties() map[string]interface{} {
@@ -17656,6 +17666,13 @@ func (i *IdentityAshby) require(field *big.Int) {
 func (i *IdentityAshby) SetCredential(credential *AshbyCredential) {
 	i.Credential = credential
 	i.require(identityAshbyFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAshby) SetUrl(url *string) {
+	i.Url = url
+	i.require(identityAshbyFieldUrl)
 }
 
 func (i *IdentityAshby) UnmarshalJSON(data []byte) error {
