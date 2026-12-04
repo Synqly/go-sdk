@@ -220,3 +220,40 @@ func (c *Client) UpdateAlert(
     return response.Body, nil
 }
 
+// Queries cases from the SIEM configured with the token used for authentication.
+func (c *Client) QueryCases(
+    ctx context.Context,
+    request *engine.QuerySiemCasesRequest,
+    opts ...option.RequestOption,
+) (*engine.QuerySiemCasesResponse, error){
+    response, err := c.WithRawResponse.QueryCases(
+        ctx,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
+// Retrieves a case by ID.
+func (c *Client) GetCase(
+    ctx context.Context,
+    // Uid of the case (URL encoded). This will be `metadata.uid` in the OCSF model, as Query Cases and Get Case return it.
+    id string,
+    request *engine.GetSiemCaseRequest,
+    opts ...option.RequestOption,
+) (*engine.GetSiemCaseResponse, error){
+    response, err := c.WithRawResponse.GetCase(
+        ctx,
+        id,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+

@@ -7,6 +7,7 @@ import (
 	fmt "fmt"
 	internal "github.com/synqly/go-sdk/v2/client/engine/internal"
 	detectionfinding "github.com/synqly/go-sdk/v2/client/engine/ocsf/v130/detectionfinding"
+	incidentfinding "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/incidentfinding"
 	big "math/big"
 )
 
@@ -44,6 +45,42 @@ func (g *GetAlertRequest) SetMeta(meta []*string) {
 func (g *GetAlertRequest) SetIncludeRawData(includeRawData *bool) {
 	g.IncludeRawData = includeRawData
 	g.require(getAlertRequestFieldIncludeRawData)
+}
+
+var (
+	getSiemCaseRequestFieldMeta           = big.NewInt(1 << 0)
+	getSiemCaseRequestFieldIncludeRawData = big.NewInt(1 << 1)
+)
+
+type GetSiemCaseRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Include the raw data from the SIEM in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetSiemCaseRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSiemCaseRequest) SetMeta(meta []*string) {
+	g.Meta = meta
+	g.require(getSiemCaseRequestFieldMeta)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSiemCaseRequest) SetIncludeRawData(includeRawData *bool) {
+	g.IncludeRawData = includeRawData
+	g.require(getSiemCaseRequestFieldIncludeRawData)
 }
 
 var (
@@ -272,6 +309,82 @@ func (q *QuerySiemAlertsRequest) SetMeta(meta []*string) {
 func (q *QuerySiemAlertsRequest) SetIncludeRawData(includeRawData *bool) {
 	q.IncludeRawData = includeRawData
 	q.require(querySiemAlertsRequestFieldIncludeRawData)
+}
+
+var (
+	querySiemCasesRequestFieldCursor         = big.NewInt(1 << 0)
+	querySiemCasesRequestFieldLimit          = big.NewInt(1 << 1)
+	querySiemCasesRequestFieldOrder          = big.NewInt(1 << 2)
+	querySiemCasesRequestFieldFilter         = big.NewInt(1 << 3)
+	querySiemCasesRequestFieldMeta           = big.NewInt(1 << 4)
+	querySiemCasesRequestFieldIncludeRawData = big.NewInt(1 << 5)
+)
+
+type QuerySiemCasesRequest struct {
+	// Cursor to use to retrieve the next page of results.
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Number of cases to return in this page. Defaults to 100 with a maximum of 200. If a provider has a maximum limit lower than 200, the provider's maximum limit will be used instead. A page may hold fewer results than `limit`, or none, even when more remain; keep paging until the returned cursor is empty.
+	Limit *int `json:"-" url:"limit,omitempty"`
+	// Select a field to order the results by. Defaults to `time` descending. Append `[asc]` or `[desc]` to set the direction, for example `time[asc]`. May be used multiple times.
+	Order []*string `json:"-" url:"order,omitempty"`
+	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/siem/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
+	Filter []*string `json:"-" url:"filter,omitempty"`
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Include the raw data from the SIEM in the response. This is useful for debugging and troubleshooting. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (q *QuerySiemCasesRequest) require(field *big.Int) {
+	if q.explicitFields == nil {
+		q.explicitFields = big.NewInt(0)
+	}
+	q.explicitFields.Or(q.explicitFields, field)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetCursor(cursor *string) {
+	q.Cursor = cursor
+	q.require(querySiemCasesRequestFieldCursor)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetLimit(limit *int) {
+	q.Limit = limit
+	q.require(querySiemCasesRequestFieldLimit)
+}
+
+// SetOrder sets the Order field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetOrder(order []*string) {
+	q.Order = order
+	q.require(querySiemCasesRequestFieldOrder)
+}
+
+// SetFilter sets the Filter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetFilter(filter []*string) {
+	q.Filter = filter
+	q.require(querySiemCasesRequestFieldFilter)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetMeta(meta []*string) {
+	q.Meta = meta
+	q.require(querySiemCasesRequestFieldMeta)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesRequest) SetIncludeRawData(includeRawData *bool) {
+	q.IncludeRawData = includeRawData
+	q.require(querySiemCasesRequestFieldIncludeRawData)
 }
 
 var (
@@ -1063,6 +1176,125 @@ func (g *GetInvestigationResponse) String() string {
 }
 
 var (
+	getSiemCaseResponseFieldMessages = big.NewInt(1 << 0)
+	getSiemCaseResponseFieldMeta     = big.NewInt(1 << 1)
+	getSiemCaseResponseFieldResult   = big.NewInt(1 << 2)
+)
+
+type GetSiemCaseResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// The case.
+	Result *incidentfinding.IncidentFinding `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetSiemCaseResponse) GetMessages() *MessagesResponse {
+	if g == nil {
+		return nil
+	}
+	return g.Messages
+}
+
+func (g *GetSiemCaseResponse) GetMeta() *MetaResponse {
+	if g == nil {
+		return nil
+	}
+	return g.Meta
+}
+
+func (g *GetSiemCaseResponse) GetResult() *incidentfinding.IncidentFinding {
+	if g == nil {
+		return nil
+	}
+	return g.Result
+}
+
+func (g *GetSiemCaseResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetSiemCaseResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSiemCaseResponse) SetMessages(messages *MessagesResponse) {
+	g.Messages = messages
+	g.require(getSiemCaseResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSiemCaseResponse) SetMeta(meta *MetaResponse) {
+	g.Meta = meta
+	g.require(getSiemCaseResponseFieldMeta)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSiemCaseResponse) SetResult(result *incidentfinding.IncidentFinding) {
+	g.Result = result
+	g.require(getSiemCaseResponseFieldResult)
+}
+
+func (g *GetSiemCaseResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetSiemCaseResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetSiemCaseResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = nil
+	return nil
+}
+
+func (g *GetSiemCaseResponse) MarshalJSON() ([]byte, error) {
+	type embed GetSiemCaseResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetSiemCaseResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
 	investigationFieldId           = big.NewInt(1 << 0)
 	investigationFieldCustomFields = big.NewInt(1 << 1)
 	investigationFieldRawData      = big.NewInt(1 << 2)
@@ -1697,6 +1929,142 @@ func (q *QuerySiemAlertsResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (q *QuerySiemAlertsResponse) String() string {
+	if q == nil {
+		return "<nil>"
+	}
+	if len(q.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(q); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", q)
+}
+
+var (
+	querySiemCasesResponseFieldMessages = big.NewInt(1 << 0)
+	querySiemCasesResponseFieldMeta     = big.NewInt(1 << 1)
+	querySiemCasesResponseFieldCursor   = big.NewInt(1 << 2)
+	querySiemCasesResponseFieldResult   = big.NewInt(1 << 3)
+)
+
+type QuerySiemCasesResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// Cursor to use to retrieve the next page of results
+	Cursor string `json:"cursor" url:"cursor"`
+	// List of cases, each as Get Case returns it.
+	Result []*incidentfinding.IncidentFinding `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (q *QuerySiemCasesResponse) GetMessages() *MessagesResponse {
+	if q == nil {
+		return nil
+	}
+	return q.Messages
+}
+
+func (q *QuerySiemCasesResponse) GetMeta() *MetaResponse {
+	if q == nil {
+		return nil
+	}
+	return q.Meta
+}
+
+func (q *QuerySiemCasesResponse) GetCursor() string {
+	if q == nil {
+		return ""
+	}
+	return q.Cursor
+}
+
+func (q *QuerySiemCasesResponse) GetResult() []*incidentfinding.IncidentFinding {
+	if q == nil {
+		return nil
+	}
+	return q.Result
+}
+
+func (q *QuerySiemCasesResponse) GetExtraProperties() map[string]interface{} {
+	if q == nil {
+		return nil
+	}
+	return q.extraProperties
+}
+
+func (q *QuerySiemCasesResponse) require(field *big.Int) {
+	if q.explicitFields == nil {
+		q.explicitFields = big.NewInt(0)
+	}
+	q.explicitFields.Or(q.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesResponse) SetMessages(messages *MessagesResponse) {
+	q.Messages = messages
+	q.require(querySiemCasesResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesResponse) SetMeta(meta *MetaResponse) {
+	q.Meta = meta
+	q.require(querySiemCasesResponseFieldMeta)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesResponse) SetCursor(cursor string) {
+	q.Cursor = cursor
+	q.require(querySiemCasesResponseFieldCursor)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySiemCasesResponse) SetResult(result []*incidentfinding.IncidentFinding) {
+	q.Result = result
+	q.require(querySiemCasesResponseFieldResult)
+}
+
+func (q *QuerySiemCasesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler QuerySiemCasesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*q = QuerySiemCasesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *q)
+	if err != nil {
+		return err
+	}
+	q.extraProperties = extraProperties
+	q.rawJSON = nil
+	return nil
+}
+
+func (q *QuerySiemCasesResponse) MarshalJSON() ([]byte, error) {
+	type embed QuerySiemCasesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*q),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (q *QuerySiemCasesResponse) String() string {
 	if q == nil {
 		return "<nil>"
 	}

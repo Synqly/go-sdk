@@ -1652,6 +1652,143 @@ func (a *ArmisCredential) validate() error {
 	return nil
 }
 
+type ArtemisApiCredential struct {
+	Type string
+	// API key created in the Artemis organization.
+	Token *TokenCredential
+	// Reference to existing API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (a *ArtemisApiCredential) GetType() string {
+	if a == nil {
+		return ""
+	}
+	return a.Type
+}
+
+func (a *ArtemisApiCredential) GetToken() *TokenCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Token
+}
+
+func (a *ArtemisApiCredential) GetTokenId() TokenCredentialId {
+	if a == nil {
+		return ""
+	}
+	return a.TokenId
+}
+
+func (a *ArtemisApiCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	a.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", a)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		a.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		a.TokenId = valueUnmarshaler.TokenId
+	}
+	a.rawJSON = nil
+	return nil
+}
+
+func (a ArtemisApiCredential) MarshalJSON() ([]byte, error) {
+	if err := a.validate(); err != nil {
+		return nil, err
+	}
+	if a.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(a.Token, "type", "token")
+	}
+	if a.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: a.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(a.rawJSON) > 0 {
+		return a.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+type ArtemisApiCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (a *ArtemisApiCredential) Accept(visitor ArtemisApiCredentialVisitor) error {
+	if a.Token != nil {
+		return visitor.VisitToken(a.Token)
+	}
+	if a.TokenId != "" {
+		return visitor.VisitTokenId(a.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+func (a *ArtemisApiCredential) validate() error {
+	if a == nil {
+		return fmt.Errorf("type %T is nil", a)
+	}
+	var fields []string
+	if a.Token != nil {
+		fields = append(fields, "token")
+	}
+	if a.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if a.Type != "" {
+			if len(a.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", a, a.Type)
+		}
+		return fmt.Errorf("type %T is empty", a)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", a, fields)
+	}
+	if a.Type != "" {
+		field := fields[0]
+		if a.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				a,
+				a.Type,
+				a,
+			)
+		}
+	}
+	return nil
+}
+
 type AshbyCredential struct {
 	Type string
 	// API key for Ashby with at minimum Organization Read permission.
@@ -26920,6 +27057,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/amazonsecuritylake-siem-setup)
 	SiemAmazonSecurityLake *SiemAmazonSecurityLake
+	// Configuration for Artemis Security AI SIEM.
+	SiemArtemis *SiemArtemis
 	// Configuration for CrowdStrike Falcon® Next-Gen SIEM.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-siem-setup)
@@ -28031,6 +28170,13 @@ func (p *ProviderConfig) GetSiemAmazonSecurityLake() *SiemAmazonSecurityLake {
 		return nil
 	}
 	return p.SiemAmazonSecurityLake
+}
+
+func (p *ProviderConfig) GetSiemArtemis() *SiemArtemis {
+	if p == nil {
+		return nil
+	}
+	return p.SiemArtemis
 }
 
 func (p *ProviderConfig) GetSiemCrowdstrike() *SiemCrowdstrike {
@@ -29329,6 +29475,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.SiemAmazonSecurityLake = value
+	case "siem_artemis":
+		value := new(SiemArtemis)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.SiemArtemis = value
 	case "siem_crowdstrike":
 		value := new(SiemCrowdstrike)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30190,6 +30342,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.SiemAmazonSecurityLake != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SiemAmazonSecurityLake, "type", "siem_amazon_security_lake")
 	}
+	if p.SiemArtemis != nil {
+		return internal.MarshalJSONWithExtraProperty(p.SiemArtemis, "type", "siem_artemis")
+	}
 	if p.SiemCrowdstrike != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SiemCrowdstrike, "type", "siem_crowdstrike")
 	}
@@ -30565,6 +30720,7 @@ type ProviderConfigVisitor interface {
 	VisitNotificationsTeams(*NotificationsTeams) error
 	VisitSecurityawarenessKnowbe4(*SecurityAwarenessKnowBe4) error
 	VisitSiemAmazonSecurityLake(*SiemAmazonSecurityLake) error
+	VisitSiemArtemis(*SiemArtemis) error
 	VisitSiemCrowdstrike(*SiemCrowdstrike) error
 	VisitSiemDatadog(*SiemDatadog) error
 	VisitSiemElasticsearch(*SiemElasticsearch) error
@@ -30999,6 +31155,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.SiemAmazonSecurityLake != nil {
 		return visitor.VisitSiemAmazonSecurityLake(p.SiemAmazonSecurityLake)
+	}
+	if p.SiemArtemis != nil {
+		return visitor.VisitSiemArtemis(p.SiemArtemis)
 	}
 	if p.SiemCrowdstrike != nil {
 		return visitor.VisitSiemCrowdstrike(p.SiemCrowdstrike)
@@ -31608,6 +31767,9 @@ func (p *ProviderConfig) validate() error {
 	if p.SiemAmazonSecurityLake != nil {
 		fields = append(fields, "siem_amazon_security_lake")
 	}
+	if p.SiemArtemis != nil {
+		fields = append(fields, "siem_artemis")
+	}
 	if p.SiemCrowdstrike != nil {
 		fields = append(fields, "siem_crowdstrike")
 	}
@@ -32122,6 +32284,8 @@ const (
 	ProviderConfigIdSecurityAwarenessKnowBe4 ProviderConfigId = "securityawareness_knowbe4"
 	// Amazon Security Lake
 	ProviderConfigIdSiemAmazonSecurityLake ProviderConfigId = "siem_amazon_security_lake"
+	// Artemis Security AI SIEM
+	ProviderConfigIdSiemArtemis ProviderConfigId = "siem_artemis"
 	// CrowdStrike Falcon® Next-Gen SIEM
 	ProviderConfigIdSiemCrowdstrike ProviderConfigId = "siem_crowdstrike"
 	// Datadog Cloud SIEM
@@ -32528,6 +32692,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdSecurityAwarenessKnowBe4, nil
 	case "siem_amazon_security_lake":
 		return ProviderConfigIdSiemAmazonSecurityLake, nil
+	case "siem_artemis":
+		return ProviderConfigIdSiemArtemis, nil
 	case "siem_crowdstrike":
 		return ProviderConfigIdSiemCrowdstrike, nil
 	case "siem_datadog":
@@ -33243,6 +33409,109 @@ func (s *SiemAmazonSecurityLake) MarshalJSON() ([]byte, error) {
 }
 
 func (s *SiemAmazonSecurityLake) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// Configuration for Artemis Security AI SIEM.
+var (
+	siemArtemisFieldCredential = big.NewInt(1 << 0)
+	siemArtemisFieldUrl        = big.NewInt(1 << 1)
+)
+
+type SiemArtemis struct {
+	// Authenticates calls to the Artemis Security API.
+	Credential *ArtemisApiCredential `json:"credential" url:"credential"`
+	// Base URL for the Artemis Security API.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SiemArtemis) GetCredential() *ArtemisApiCredential {
+	if s == nil {
+		return nil
+	}
+	return s.Credential
+}
+
+func (s *SiemArtemis) GetUrl() string {
+	if s == nil {
+		return ""
+	}
+	return s.Url
+}
+
+func (s *SiemArtemis) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SiemArtemis) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SiemArtemis) SetCredential(credential *ArtemisApiCredential) {
+	s.Credential = credential
+	s.require(siemArtemisFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SiemArtemis) SetUrl(url string) {
+	s.Url = url
+	s.require(siemArtemisFieldUrl)
+}
+
+func (s *SiemArtemis) UnmarshalJSON(data []byte) error {
+	type unmarshaler SiemArtemis
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SiemArtemis(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *SiemArtemis) MarshalJSON() ([]byte, error) {
+	type embed SiemArtemis
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SiemArtemis) String() string {
 	if s == nil {
 		return "<nil>"
 	}
