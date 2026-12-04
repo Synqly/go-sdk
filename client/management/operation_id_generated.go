@@ -94,6 +94,7 @@ const (
 	OperationIdGrcQueryFrameworks                               OperationId = "grc_query_frameworks"
 	OperationIdGrcQueryPersonnel                                OperationId = "grc_query_personnel"
 	OperationIdGrcQueryTests                                    OperationId = "grc_query_tests"
+	OperationIdIdentityAddGroupMember                           OperationId = "identity_add_group_member"
 	OperationIdIdentityDisableUser                              OperationId = "identity_disable_user"
 	OperationIdIdentityEnableUser                               OperationId = "identity_enable_user"
 	OperationIdIdentityExpireAllUserSessions                    OperationId = "identity_expire_all_user_sessions"
@@ -110,6 +111,7 @@ const (
 	OperationIdIdentityQueryRiskEvents                          OperationId = "identity_query_risk_events"
 	OperationIdIdentityQueryRiskyUsers                          OperationId = "identity_query_risky_users"
 	OperationIdIdentityQueryUsers                               OperationId = "identity_query_users"
+	OperationIdIdentityRemoveGroupMember                        OperationId = "identity_remove_group_member"
 	OperationIdIdentityRevokeProgrammaticCredential             OperationId = "identity_revoke_programmatic_credential"
 	OperationIdIncidentresponseQueryEscalationPolicies          OperationId = "incidentresponse_query_escalation_policies"
 	OperationIdIncidentresponseQueryEscalationPolicyUsersOnCall OperationId = "incidentresponse_query_escalation_policy_users_on_call"
@@ -360,6 +362,8 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdGrcQueryPersonnel, nil
 	case "grc_query_tests":
 		return OperationIdGrcQueryTests, nil
+	case "identity_add_group_member":
+		return OperationIdIdentityAddGroupMember, nil
 	case "identity_disable_user":
 		return OperationIdIdentityDisableUser, nil
 	case "identity_enable_user":
@@ -392,6 +396,8 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdIdentityQueryRiskyUsers, nil
 	case "identity_query_users":
 		return OperationIdIdentityQueryUsers, nil
+	case "identity_remove_group_member":
+		return OperationIdIdentityRemoveGroupMember, nil
 	case "identity_revoke_programmatic_credential":
 		return OperationIdIdentityRevokeProgrammaticCredential, nil
 	case "incidentresponse_query_escalation_policies":

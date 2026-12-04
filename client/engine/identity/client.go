@@ -231,6 +231,48 @@ func (c *Client) GetGroupMembers(
     return response.Body, nil
 }
 
+// Adds a user to a group. Adding a user who is already a member of the group succeeds and changes nothing. A group whose membership the identity provider manages itself, such as one with rule-based membership, cannot be changed and returns an error. Membership changes may take some time to appear in Get Group Members.
+func (c *Client) AddGroupMember(
+    ctx context.Context,
+    groupId engine.GroupId,
+    userId engine.UserId,
+    request *engine.AddGroupMemberRequest,
+    opts ...option.RequestOption,
+) error{
+    _, err := c.WithRawResponse.AddGroupMember(
+        ctx,
+        groupId,
+        userId,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return err
+    }
+    return nil
+}
+
+// Removes a user from a group. Removing a user who is not a member of the group succeeds and changes nothing. The user is removed only from the group itself, and keeps any membership it holds through a nested group. A group whose membership the identity provider manages itself, such as one with rule-based membership, cannot be changed and returns an error. Membership changes may take some time to appear in Get Group Members.
+func (c *Client) RemoveGroupMember(
+    ctx context.Context,
+    groupId engine.GroupId,
+    userId engine.UserId,
+    request *engine.RemoveGroupMemberRequest,
+    opts ...option.RequestOption,
+) error{
+    _, err := c.WithRawResponse.RemoveGroupMember(
+        ctx,
+        groupId,
+        userId,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return err
+    }
+    return nil
+}
+
 // Re-enables any disabled user, however they were disabled, including in the vendor's own console. What enabling means for a provider is described in the provider's capabilities.
 func (c *Client) EnableUser(
     ctx context.Context,

@@ -12,6 +12,32 @@ import (
 )
 
 var (
+	addGroupMemberRequestFieldMeta = big.NewInt(1 << 0)
+)
+
+type AddGroupMemberRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *AddGroupMemberRequest) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AddGroupMemberRequest) SetMeta(meta []*string) {
+	a.Meta = meta
+	a.require(addGroupMemberRequestFieldMeta)
+}
+
+var (
 	disableUserRequestFieldMeta = big.NewInt(1 << 0)
 )
 
@@ -799,6 +825,32 @@ func (q *QueryUserRequest) SetOrder(order []*string) {
 func (q *QueryUserRequest) SetFilter(filter []*string) {
 	q.Filter = filter
 	q.require(queryUserRequestFieldFilter)
+}
+
+var (
+	removeGroupMemberRequestFieldMeta = big.NewInt(1 << 0)
+)
+
+type RemoveGroupMemberRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (r *RemoveGroupMemberRequest) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RemoveGroupMemberRequest) SetMeta(meta []*string) {
+	r.Meta = meta
+	r.require(removeGroupMemberRequestFieldMeta)
 }
 
 var (

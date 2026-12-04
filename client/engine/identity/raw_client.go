@@ -586,6 +586,112 @@ func (r *RawClient) GetGroupMembers(
     }, nil
 }
 
+func (r *RawClient) AddGroupMember(
+    ctx context.Context,
+    groupId engine.GroupId,
+    userId engine.UserId,
+    request *engine.AddGroupMemberRequest,
+    opts ...option.RequestOption,
+) (*core.Response[any], error){
+    options := core.NewRequestOptions(opts...)
+    baseURL := internal.ResolveBaseURL(
+        options.BaseURL,
+        r.baseURL,
+        "https://api.synqly.com",
+    )
+    endpointURL := internal.EncodeURL(
+        baseURL + "/v1/identity/groups/%v/members/%v",
+        groupId,
+        userId,
+    )
+    queryParams, err := internal.QueryValues(request)
+    if err != nil {
+        return nil, err
+    }
+    if len(queryParams) > 0 {
+        endpointURL += "?" + queryParams.Encode()
+    }
+    headers := internal.MergeHeaders(
+        r.options.ToHeader(),
+        options.ToHeader(),
+    )
+    raw, err := r.caller.Call(
+        ctx,
+        &internal.CallParams{
+            URL: endpointURL,
+            Method: http.MethodPut,
+            Headers: headers,
+            MaxAttempts: options.MaxAttempts,
+            DisableRetries: options.DisableRetries,
+            BodyProperties: options.BodyProperties,
+            QueryParameters: options.QueryParameters,
+            Client: options.HTTPClient,
+            ErrorDecoder: internal.NewErrorDecoder(engine.ErrorCodes),
+        },
+    )
+    if err != nil {
+        return nil, err
+    }
+    return &core.Response[any]{
+        StatusCode: raw.StatusCode,
+        Header: raw.Header,
+        Body: nil,
+    }, nil
+}
+
+func (r *RawClient) RemoveGroupMember(
+    ctx context.Context,
+    groupId engine.GroupId,
+    userId engine.UserId,
+    request *engine.RemoveGroupMemberRequest,
+    opts ...option.RequestOption,
+) (*core.Response[any], error){
+    options := core.NewRequestOptions(opts...)
+    baseURL := internal.ResolveBaseURL(
+        options.BaseURL,
+        r.baseURL,
+        "https://api.synqly.com",
+    )
+    endpointURL := internal.EncodeURL(
+        baseURL + "/v1/identity/groups/%v/members/%v",
+        groupId,
+        userId,
+    )
+    queryParams, err := internal.QueryValues(request)
+    if err != nil {
+        return nil, err
+    }
+    if len(queryParams) > 0 {
+        endpointURL += "?" + queryParams.Encode()
+    }
+    headers := internal.MergeHeaders(
+        r.options.ToHeader(),
+        options.ToHeader(),
+    )
+    raw, err := r.caller.Call(
+        ctx,
+        &internal.CallParams{
+            URL: endpointURL,
+            Method: http.MethodDelete,
+            Headers: headers,
+            MaxAttempts: options.MaxAttempts,
+            DisableRetries: options.DisableRetries,
+            BodyProperties: options.BodyProperties,
+            QueryParameters: options.QueryParameters,
+            Client: options.HTTPClient,
+            ErrorDecoder: internal.NewErrorDecoder(engine.ErrorCodes),
+        },
+    )
+    if err != nil {
+        return nil, err
+    }
+    return &core.Response[any]{
+        StatusCode: raw.StatusCode,
+        Header: raw.Header,
+        Body: nil,
+    }, nil
+}
+
 func (r *RawClient) EnableUser(
     ctx context.Context,
     userId engine.UserId,
