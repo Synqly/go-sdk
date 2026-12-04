@@ -1269,8 +1269,10 @@ var (
 	metaProviderCallFieldStartedAt  = big.NewInt(1 << 3)
 	metaProviderCallFieldDurationMs = big.NewInt(1 << 4)
 	metaProviderCallFieldResponse   = big.NewInt(1 << 5)
-	metaProviderCallFieldTruncated  = big.NewInt(1 << 6)
-	metaProviderCallFieldTotalBytes = big.NewInt(1 << 7)
+	metaProviderCallFieldOffset     = big.NewInt(1 << 6)
+	metaProviderCallFieldLength     = big.NewInt(1 << 7)
+	metaProviderCallFieldTruncated  = big.NewInt(1 << 8)
+	metaProviderCallFieldTotalBytes = big.NewInt(1 << 9)
 )
 
 type MetaProviderCall struct {
@@ -1284,11 +1286,15 @@ type MetaProviderCall struct {
 	StartedAt time.Time `json:"started_at" url:"started_at"`
 	// How long the call took, in milliseconds.
 	DurationMs int64 `json:"duration_ms" url:"duration_ms"`
-	// The response body, with `detail` `bodies`. Each response keeps at most its first 256 KiB, and one request keeps at most 16 MiB of responses in total.
+	// The response body, with `detail` `bodies`. Each response keeps at most 256 KiB, from `offset`, and one request keeps at most 16 MiB of responses in total. Absent with `detail` `bodies` when the window could not be served, because the provider redacts response fields and the window is not the whole body, or because the request's 16 MiB was spent.
 	Response *string `json:"response,omitempty" url:"response,omitempty"`
-	// True when `response` holds only the start of the response body. Absent otherwise.
+	// Where `response` starts in the response body, in bytes. Present when `response` is.
+	Offset *int64 `json:"offset,omitempty" url:"offset,omitempty"`
+	// The length of `response` in bytes, as the vendor sent them. Present when `response` is. The next window of the body starts at `offset` plus `length`.
+	Length *int64 `json:"length,omitempty" url:"length,omitempty"`
+	// True when bytes of the response body follow `response`. Absent otherwise.
 	Truncated *bool `json:"truncated,omitempty" url:"truncated,omitempty"`
-	// The size in bytes of the response body as received.
+	// The size in bytes of the response body as received, or as the response declared it when the provider stopped reading early. Absent when neither is known.
 	TotalBytes *int64 `json:"total_bytes,omitempty" url:"total_bytes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1338,6 +1344,20 @@ func (m *MetaProviderCall) GetResponse() *string {
 		return nil
 	}
 	return m.Response
+}
+
+func (m *MetaProviderCall) GetOffset() *int64 {
+	if m == nil {
+		return nil
+	}
+	return m.Offset
+}
+
+func (m *MetaProviderCall) GetLength() *int64 {
+	if m == nil {
+		return nil
+	}
+	return m.Length
 }
 
 func (m *MetaProviderCall) GetTruncated() *bool {
@@ -1408,6 +1428,20 @@ func (m *MetaProviderCall) SetDurationMs(durationMs int64) {
 func (m *MetaProviderCall) SetResponse(response *string) {
 	m.Response = response
 	m.require(metaProviderCallFieldResponse)
+}
+
+// SetOffset sets the Offset field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MetaProviderCall) SetOffset(offset *int64) {
+	m.Offset = offset
+	m.require(metaProviderCallFieldOffset)
+}
+
+// SetLength sets the Length field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MetaProviderCall) SetLength(length *int64) {
+	m.Length = length
+	m.require(metaProviderCallFieldLength)
 }
 
 // SetTruncated sets the Truncated field and marks it as non-optional;
