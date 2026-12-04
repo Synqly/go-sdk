@@ -145,3 +145,22 @@ func (c *Client) QueryApplicationScans(
     return response.Body, nil
 }
 
+// Returns the contents of the SBOM for the application matching `{applicationId}` from the token-linked application security integration.
+func (c *Client) GetApplicationSbom(
+    ctx context.Context,
+    applicationId engine.ApplicationId,
+    request *engine.AppSecGetApplicationSbomRequest,
+    opts ...option.RequestOption,
+) (*engine.AppSecGetApplicationSbomResponse, error){
+    response, err := c.WithRawResponse.GetApplicationSbom(
+        ctx,
+        applicationId,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+

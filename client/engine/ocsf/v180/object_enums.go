@@ -1001,6 +1001,22 @@ const Fingerprint_Algorithm_Imphash FingerprintAlgorithmId = 18
 const Fingerprint_Algorithm_NPF FingerprintAlgorithmId = 19
 // HASSH. HASSH is a network fingerprinting standard which can be used to identify specific SSH client and server implementations.
 const Fingerprint_Algorithm_HASSH FingerprintAlgorithmId = 20
+// BLAKE2b_256. BLAKE2b-256 is a cryptographic hash function that produces a 256-bit (32-byte) hash value.
+const Fingerprint_Algorithm_BLAKE2b_256 FingerprintAlgorithmId = 21
+// BLAKE2b_384. BLAKE2b-384 is a cryptographic hash function that produces a 384-bit (48-byte) hash value.
+const Fingerprint_Algorithm_BLAKE2b_384 FingerprintAlgorithmId = 22
+// BLAKE2b_512. BLAKE2b-512 is a cryptographic hash function that produces a 512-bit (64-byte) hash value.
+const Fingerprint_Algorithm_BLAKE2b_512 FingerprintAlgorithmId = 23
+// BLAKE3. BLAKE3 is a cryptographic hash function that produces a 256-bit (32-byte) hash value.
+const Fingerprint_Algorithm_BLAKE3 FingerprintAlgorithmId = 24
+// ADLER_32. ADLER-32 is a checksum algorithm that produces a 32-bit hash value typically used to detect data corruption.
+const Fingerprint_Algorithm_ADLER_32 FingerprintAlgorithmId = 25
+// MD2. MD2 is a cryptographic hash function that produces a 128-bit (16-byte) hash value.
+const Fingerprint_Algorithm_MD2 FingerprintAlgorithmId = 26
+// MD4. MD4 is a cryptographic hash function that produces a 128-bit (16-byte) hash value.
+const Fingerprint_Algorithm_MD4 FingerprintAlgorithmId = 27
+// MD6. MD6 hash producing a variable-length hash value.
+const Fingerprint_Algorithm_MD6 FingerprintAlgorithmId = 28
 // Other. The algorithm is not mapped. See the <code>algorithm</code> attribute, which contains a data source specific value.
 const Fingerprint_Algorithm_Other FingerprintAlgorithmId = 99
 
@@ -2059,6 +2075,16 @@ const ResourceDetails_Role_Affected ResourceDetailsRoleId = 3
 const ResourceDetails_Role_Related ResourceDetailsRoleId = 4
 // Other. The role is not mapped. See the role attribute, which contains a data source specific value.
 const ResourceDetails_Role_Other ResourceDetailsRoleId = 99
+
+// SbomRelationshipRelationshipId Values
+// Relationship ID. The normalized identifier of the relationship between the two elements.
+
+// Unknown. The relationship is unknown.
+const SbomRelationship_Relationship_Unknown SbomRelationshipRelationshipId = 0
+// DependsOn. The component is a dependency of another component. Can be used to define both direct and transitive dependencies.
+const SbomRelationship_Relationship_DependsOn SbomRelationshipRelationshipId = 1
+// Other. The relationship is not mapped. See the <code>relationship</code> attribute, which contains a data source specific value.
+const SbomRelationship_Relationship_Other SbomRelationshipRelationshipId = 99
 
 // SbomTypeId Values
 // Type ID. The type of SBOM.

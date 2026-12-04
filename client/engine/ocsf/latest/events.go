@@ -32,6 +32,7 @@ import (
 	applicationsecurityposturefinding "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/applicationsecurityposturefinding"
 	compliancecontrolinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/compliancecontrolinventoryinfo"
 	phishingsimulationinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/phishingsimulationinventoryinfo"
+	sbominventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/sbominventoryinfo"
 	scanactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/scanactivity"
 	trainingcampaigninventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/trainingcampaigninventoryinfo"
 	userinventory "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/userinventory"
@@ -86,6 +87,8 @@ type NetworkActivity = *networkactivity.NetworkActivity
 type PhishingSimulationInventoryInfo = *phishingsimulationinventoryinfo.PhishingSimulationInventoryInfo
 
 type ProcessActivity = *processactivity.ProcessActivity
+
+type SbomInventoryInfo = *sbominventoryinfo.SbomInventoryInfo
 
 type ScanActivity = *scanactivity.ScanActivity
 

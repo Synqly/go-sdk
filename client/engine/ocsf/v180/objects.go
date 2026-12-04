@@ -21079,6 +21079,14 @@ func (f *Fingerprint) String() string {
 // 18 - Imphash: Import hash (imphash) based on the import table of a Portable Executable (PE) file producing a 128-bit (16-byte) hash value.
 // 19 - NPF: Network Protocol Fingerprint (NPF) used to identify network protocols and applications.
 // 20 - HASSH: HASSH is a network fingerprinting standard which can be used to identify specific SSH client and server implementations.
+// 21 - 256: BLAKE2b-256 is a cryptographic hash function that produces a 256-bit (32-byte) hash value.
+// 22 - 384: BLAKE2b-384 is a cryptographic hash function that produces a 384-bit (48-byte) hash value.
+// 23 - 512: BLAKE2b-512 is a cryptographic hash function that produces a 512-bit (64-byte) hash value.
+// 24 - BLAKE3: BLAKE3 is a cryptographic hash function that produces a 256-bit (32-byte) hash value.
+// 25 - 32: ADLER-32 is a checksum algorithm that produces a 32-bit hash value typically used to detect data corruption.
+// 26 - MD2: MD2 is a cryptographic hash function that produces a 128-bit (16-byte) hash value.
+// 27 - MD4: MD4 is a cryptographic hash function that produces a 128-bit (16-byte) hash value.
+// 28 - MD6: MD6 hash producing a variable-length hash value.
 // 99 - Other: The algorithm is not mapped. See the <code>algorithm</code> attribute, which contains a data source specific value.
 type FingerprintAlgorithmId = int
 
@@ -41376,11 +41384,12 @@ var (
 	sbomFieldCreatedTimeDt      = big.NewInt(1 << 1)
 	sbomFieldPackage            = big.NewInt(1 << 2)
 	sbomFieldProduct            = big.NewInt(1 << 3)
-	sbomFieldSoftwareComponents = big.NewInt(1 << 4)
-	sbomFieldType               = big.NewInt(1 << 5)
-	sbomFieldTypeId             = big.NewInt(1 << 6)
-	sbomFieldUid                = big.NewInt(1 << 7)
-	sbomFieldVersion            = big.NewInt(1 << 8)
+	sbomFieldRelationships      = big.NewInt(1 << 4)
+	sbomFieldSoftwareComponents = big.NewInt(1 << 5)
+	sbomFieldType               = big.NewInt(1 << 6)
+	sbomFieldTypeId             = big.NewInt(1 << 7)
+	sbomFieldUid                = big.NewInt(1 << 8)
+	sbomFieldVersion            = big.NewInt(1 << 9)
 )
 
 type Sbom struct {
@@ -41392,6 +41401,8 @@ type Sbom struct {
 	Package *Package `json:"package" url:"package"`
 	// Details about the upstream product that generated the SBOM e.g. <code>cdxgen</code> or <code>Syft</code>.
 	Product *Product `json:"product,omitempty" url:"product,omitempty"`
+	// The complete dependency graph of the SBOM. Each element is a directed relationship between two software components, or between the package and a software component, identified by their <code>uid</code> values. Unlike <code>software_components[].related_component</code>, which links a component to a single other component by PURL, this list can express any number of relationships per component, including for components without a PURL.
+	Relationships []*SbomRelationship `json:"relationships,omitempty" url:"relationships,omitempty"`
 	// The list of software components used in the software package.
 	SoftwareComponents []*SoftwareComponent `json:"software_components" url:"software_components"`
 	// The type of SBOM, normalized to the caption of the <code>type_id</code> value. In the case of 'Other', it is defined by the source.
@@ -41436,6 +41447,13 @@ func (s *Sbom) GetProduct() *Product {
 		return nil
 	}
 	return s.Product
+}
+
+func (s *Sbom) GetRelationships() []*SbomRelationship {
+	if s == nil {
+		return nil
+	}
+	return s.Relationships
 }
 
 func (s *Sbom) GetSoftwareComponents() []*SoftwareComponent {
@@ -41513,6 +41531,13 @@ func (s *Sbom) SetPackage(package_ *Package) {
 func (s *Sbom) SetProduct(product *Product) {
 	s.Product = product
 	s.require(sbomFieldProduct)
+}
+
+// SetRelationships sets the Relationships field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *Sbom) SetRelationships(relationships []*SbomRelationship) {
+	s.Relationships = relationships
+	s.require(sbomFieldRelationships)
 }
 
 // SetSoftwareComponents sets the SoftwareComponents field and marks it as non-optional;
@@ -41599,6 +41624,149 @@ func (s *Sbom) String() string {
 	}
 	return fmt.Sprintf("%#v", s)
 }
+
+// Describes a directed relationship between two elements of a Software Bill of Materials (SBOM), each either a software component or the software package.
+var (
+	sbomRelationshipFieldRelatedUid     = big.NewInt(1 << 0)
+	sbomRelationshipFieldRelationship   = big.NewInt(1 << 1)
+	sbomRelationshipFieldRelationshipId = big.NewInt(1 << 2)
+	sbomRelationshipFieldSourceUid      = big.NewInt(1 << 3)
+)
+
+type SbomRelationship struct {
+	// The uid of the related software component or software package in the relationship.
+	RelatedUid string `json:"related_uid" url:"related_uid"`
+	// The relationship between the two elements, normalized to the caption of the <code>relationship_id</code> value. In the case of 'Other', it is defined by the source.
+	Relationship *string `json:"relationship,omitempty" url:"relationship,omitempty"`
+	// The normalized identifier of the relationship between the two elements.
+	RelationshipId SbomRelationshipRelationshipId `json:"relationship_id" url:"relationship_id"`
+	// The uid of the source software component or software package in the relationship.
+	SourceUid string `json:"source_uid" url:"source_uid"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SbomRelationship) GetRelatedUid() string {
+	if s == nil {
+		return ""
+	}
+	return s.RelatedUid
+}
+
+func (s *SbomRelationship) GetRelationship() *string {
+	if s == nil {
+		return nil
+	}
+	return s.Relationship
+}
+
+func (s *SbomRelationship) GetRelationshipId() SbomRelationshipRelationshipId {
+	if s == nil {
+		return 0
+	}
+	return s.RelationshipId
+}
+
+func (s *SbomRelationship) GetSourceUid() string {
+	if s == nil {
+		return ""
+	}
+	return s.SourceUid
+}
+
+func (s *SbomRelationship) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SbomRelationship) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetRelatedUid sets the RelatedUid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SbomRelationship) SetRelatedUid(relatedUid string) {
+	s.RelatedUid = relatedUid
+	s.require(sbomRelationshipFieldRelatedUid)
+}
+
+// SetRelationship sets the Relationship field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SbomRelationship) SetRelationship(relationship *string) {
+	s.Relationship = relationship
+	s.require(sbomRelationshipFieldRelationship)
+}
+
+// SetRelationshipId sets the RelationshipId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SbomRelationship) SetRelationshipId(relationshipId SbomRelationshipRelationshipId) {
+	s.RelationshipId = relationshipId
+	s.require(sbomRelationshipFieldRelationshipId)
+}
+
+// SetSourceUid sets the SourceUid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SbomRelationship) SetSourceUid(sourceUid string) {
+	s.SourceUid = sourceUid
+	s.require(sbomRelationshipFieldSourceUid)
+}
+
+func (s *SbomRelationship) UnmarshalJSON(data []byte) error {
+	type unmarshaler SbomRelationship
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SbomRelationship(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *SbomRelationship) MarshalJSON() ([]byte, error) {
+	type embed SbomRelationship
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SbomRelationship) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// SbomRelationshipRelationshipId is an enum, and the following values are allowed.
+// 0 - Unknown: The relationship is unknown.
+// 1 - DependsOn: The component is a dependency of another component. Can be used to define both direct and transitive dependencies.
+// 99 - Other: The relationship is not mapped. See the <code>relationship</code> attribute, which contains a data source specific value.
+type SbomRelationshipRelationshipId = int
 
 // SbomTypeId is an enum, and the following values are allowed.
 // 0 - Unknown: The type is unknown.
@@ -43347,23 +43515,33 @@ func (s *Session) String() string {
 // The Software Component object describes characteristics of a software component within a software package.
 var (
 	softwareComponentFieldAuthor           = big.NewInt(1 << 0)
-	softwareComponentFieldHash             = big.NewInt(1 << 1)
-	softwareComponentFieldLicense          = big.NewInt(1 << 2)
-	softwareComponentFieldName             = big.NewInt(1 << 3)
-	softwareComponentFieldPurl             = big.NewInt(1 << 4)
-	softwareComponentFieldRelatedComponent = big.NewInt(1 << 5)
-	softwareComponentFieldRelationship     = big.NewInt(1 << 6)
-	softwareComponentFieldRelationshipId   = big.NewInt(1 << 7)
-	softwareComponentFieldType             = big.NewInt(1 << 8)
-	softwareComponentFieldTypeId           = big.NewInt(1 << 9)
-	softwareComponentFieldVersion          = big.NewInt(1 << 10)
+	softwareComponentFieldCopyright        = big.NewInt(1 << 1)
+	softwareComponentFieldCpeName          = big.NewInt(1 << 2)
+	softwareComponentFieldHash             = big.NewInt(1 << 3)
+	softwareComponentFieldHashes           = big.NewInt(1 << 4)
+	softwareComponentFieldLicense          = big.NewInt(1 << 5)
+	softwareComponentFieldName             = big.NewInt(1 << 6)
+	softwareComponentFieldPurl             = big.NewInt(1 << 7)
+	softwareComponentFieldRelatedComponent = big.NewInt(1 << 8)
+	softwareComponentFieldRelationship     = big.NewInt(1 << 9)
+	softwareComponentFieldRelationshipId   = big.NewInt(1 << 10)
+	softwareComponentFieldType             = big.NewInt(1 << 11)
+	softwareComponentFieldTypeId           = big.NewInt(1 << 12)
+	softwareComponentFieldUid              = big.NewInt(1 << 13)
+	softwareComponentFieldVersion          = big.NewInt(1 << 14)
 )
 
 type SoftwareComponent struct {
 	// The author(s) who published the software component.
 	Author *string `json:"author,omitempty" url:"author,omitempty"`
+	// The copyright string of the software component as reported by the event source.
+	Copyright *string `json:"copyright,omitempty" url:"copyright,omitempty"`
+	// The Common Platform Enumeration (CPE) name as described by (<a target='_blank' href='https://nvd.nist.gov/products/cpe'>NIST</a>) For example: <code>cpe:/a:apple:safari:16.2</code>.
+	CpeName *string `json:"cpe_name,omitempty" url:"cpe_name,omitempty"`
 	// Cryptographic hash to identify the binary instance of a software component.
 	Hash *Fingerprint `json:"hash,omitempty" url:"hash,omitempty"`
+	// All cryptographic hashes reported for the software component, one per algorithm. <code>hash</code> holds a single primary hash when the source designates one.
+	Hashes []*Fingerprint `json:"hashes,omitempty" url:"hashes,omitempty"`
 	// The software license applied to this component.
 	License *string `json:"license,omitempty" url:"license,omitempty"`
 	// The software component name.
@@ -43380,6 +43558,8 @@ type SoftwareComponent struct {
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
 	// The type of software component.
 	TypeId *SoftwareComponentTypeId `json:"type_id,omitempty" url:"type_id,omitempty"`
+	// The identifier of the software component, unique within the SBOM document, such as the CycloneDX <code>bom-ref</code> or SPDX <code>SPDXID</code>. Referenced by the <code>source_uid</code> and <code>related_uid</code> attributes of SBOM relationships.
+	Uid *string `json:"uid,omitempty" url:"uid,omitempty"`
 	// The software component version.
 	Version string `json:"version" url:"version"`
 
@@ -43397,11 +43577,32 @@ func (s *SoftwareComponent) GetAuthor() *string {
 	return s.Author
 }
 
+func (s *SoftwareComponent) GetCopyright() *string {
+	if s == nil {
+		return nil
+	}
+	return s.Copyright
+}
+
+func (s *SoftwareComponent) GetCpeName() *string {
+	if s == nil {
+		return nil
+	}
+	return s.CpeName
+}
+
 func (s *SoftwareComponent) GetHash() *Fingerprint {
 	if s == nil {
 		return nil
 	}
 	return s.Hash
+}
+
+func (s *SoftwareComponent) GetHashes() []*Fingerprint {
+	if s == nil {
+		return nil
+	}
+	return s.Hashes
 }
 
 func (s *SoftwareComponent) GetLicense() *string {
@@ -43460,6 +43661,13 @@ func (s *SoftwareComponent) GetTypeId() *SoftwareComponentTypeId {
 	return s.TypeId
 }
 
+func (s *SoftwareComponent) GetUid() *string {
+	if s == nil {
+		return nil
+	}
+	return s.Uid
+}
+
 func (s *SoftwareComponent) GetVersion() string {
 	if s == nil {
 		return ""
@@ -43488,11 +43696,32 @@ func (s *SoftwareComponent) SetAuthor(author *string) {
 	s.require(softwareComponentFieldAuthor)
 }
 
+// SetCopyright sets the Copyright field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SoftwareComponent) SetCopyright(copyright *string) {
+	s.Copyright = copyright
+	s.require(softwareComponentFieldCopyright)
+}
+
+// SetCpeName sets the CpeName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SoftwareComponent) SetCpeName(cpeName *string) {
+	s.CpeName = cpeName
+	s.require(softwareComponentFieldCpeName)
+}
+
 // SetHash sets the Hash field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (s *SoftwareComponent) SetHash(hash *Fingerprint) {
 	s.Hash = hash
 	s.require(softwareComponentFieldHash)
+}
+
+// SetHashes sets the Hashes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SoftwareComponent) SetHashes(hashes []*Fingerprint) {
+	s.Hashes = hashes
+	s.require(softwareComponentFieldHashes)
 }
 
 // SetLicense sets the License field and marks it as non-optional;
@@ -43549,6 +43778,13 @@ func (s *SoftwareComponent) SetType(type_ *string) {
 func (s *SoftwareComponent) SetTypeId(typeId *SoftwareComponentTypeId) {
 	s.TypeId = typeId
 	s.require(softwareComponentFieldTypeId)
+}
+
+// SetUid sets the Uid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SoftwareComponent) SetUid(uid *string) {
+	s.Uid = uid
+	s.require(softwareComponentFieldUid)
 }
 
 // SetVersion sets the Version field and marks it as non-optional;

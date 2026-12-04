@@ -87,6 +87,52 @@ func (a *AppSecGetApplicationFindingDetailsRequest) SetIncludeRawData(includeRaw
 }
 
 var (
+	appSecGetApplicationSbomRequestFieldCursor         = big.NewInt(1 << 0)
+	appSecGetApplicationSbomRequestFieldMeta           = big.NewInt(1 << 1)
+	appSecGetApplicationSbomRequestFieldIncludeRawData = big.NewInt(1 << 2)
+)
+
+type AppSecGetApplicationSbomRequest struct {
+	// Continuation cursor for the SBOM. This cursor is used when the provider supports asynchronous queries and the query is still running.
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *AppSecGetApplicationSbomRequest) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomRequest) SetCursor(cursor *string) {
+	a.Cursor = cursor
+	a.require(appSecGetApplicationSbomRequestFieldCursor)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomRequest) SetMeta(meta []*string) {
+	a.Meta = meta
+	a.require(appSecGetApplicationSbomRequestFieldMeta)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomRequest) SetIncludeRawData(includeRawData *bool) {
+	a.IncludeRawData = includeRawData
+	a.require(appSecGetApplicationSbomRequestFieldIncludeRawData)
+}
+
+var (
 	appSecQueryApplicationFindingsRequestFieldMeta           = big.NewInt(1 << 0)
 	appSecQueryApplicationFindingsRequestFieldLimit          = big.NewInt(1 << 1)
 	appSecQueryApplicationFindingsRequestFieldFilter         = big.NewInt(1 << 2)
@@ -584,6 +630,159 @@ func (a *AppSecGetApplicationFindingDetailsResponse) MarshalJSON() ([]byte, erro
 }
 
 func (a *AppSecGetApplicationFindingDetailsResponse) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	appSecGetApplicationSbomResponseFieldMessages = big.NewInt(1 << 0)
+	appSecGetApplicationSbomResponseFieldMeta     = big.NewInt(1 << 1)
+	appSecGetApplicationSbomResponseFieldCursor   = big.NewInt(1 << 2)
+	appSecGetApplicationSbomResponseFieldStatus   = big.NewInt(1 << 3)
+	appSecGetApplicationSbomResponseFieldResult   = big.NewInt(1 << 4)
+)
+
+type AppSecGetApplicationSbomResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// Cursor to use to retrieve the next page of results
+	Cursor string `json:"cursor" url:"cursor"`
+	// If the provider supports asynchronous queries and the query is still running, this field will be `PENDING` until the query is complete. In this case, the client should retry using the provided cursor.
+	Status QueryStatus `json:"status" url:"status"`
+	// Details of an application's SBOM. Omitted while the provider is still generating the SBOM, in which case status is PENDING.
+	Result *latest.SbomInventoryInfo `json:"result,omitempty" url:"result,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetMessages() *MessagesResponse {
+	if a == nil {
+		return nil
+	}
+	return a.Messages
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetMeta() *MetaResponse {
+	if a == nil {
+		return nil
+	}
+	return a.Meta
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetCursor() string {
+	if a == nil {
+		return ""
+	}
+	return a.Cursor
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetStatus() QueryStatus {
+	if a == nil {
+		return ""
+	}
+	return a.Status
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetResult() *latest.SbomInventoryInfo {
+	if a == nil {
+		return nil
+	}
+	return a.Result
+}
+
+func (a *AppSecGetApplicationSbomResponse) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AppSecGetApplicationSbomResponse) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomResponse) SetMessages(messages *MessagesResponse) {
+	a.Messages = messages
+	a.require(appSecGetApplicationSbomResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomResponse) SetMeta(meta *MetaResponse) {
+	a.Meta = meta
+	a.require(appSecGetApplicationSbomResponseFieldMeta)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomResponse) SetCursor(cursor string) {
+	a.Cursor = cursor
+	a.require(appSecGetApplicationSbomResponseFieldCursor)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomResponse) SetStatus(status QueryStatus) {
+	a.Status = status
+	a.require(appSecGetApplicationSbomResponseFieldStatus)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AppSecGetApplicationSbomResponse) SetResult(result *latest.SbomInventoryInfo) {
+	a.Result = result
+	a.require(appSecGetApplicationSbomResponseFieldResult)
+}
+
+func (a *AppSecGetApplicationSbomResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler AppSecGetApplicationSbomResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AppSecGetApplicationSbomResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = nil
+	return nil
+}
+
+func (a *AppSecGetApplicationSbomResponse) MarshalJSON() ([]byte, error) {
+	type embed AppSecGetApplicationSbomResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AppSecGetApplicationSbomResponse) String() string {
 	if a == nil {
 		return "<nil>"
 	}

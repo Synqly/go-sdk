@@ -11,6 +11,7 @@ type OperationId string
 const (
 	OperationIdAppsecCreateFindings                             OperationId = "appsec_create_findings"
 	OperationIdAppsecGetApplicationFindingDetails               OperationId = "appsec_get_application_finding_details"
+	OperationIdAppsecGetApplicationSbom                         OperationId = "appsec_get_application_sbom"
 	OperationIdAppsecQueryApplicationFindings                   OperationId = "appsec_query_application_findings"
 	OperationIdAppsecQueryApplicationScans                      OperationId = "appsec_query_application_scans"
 	OperationIdAppsecQueryApplications                          OperationId = "appsec_query_applications"
@@ -193,6 +194,8 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdAppsecCreateFindings, nil
 	case "appsec_get_application_finding_details":
 		return OperationIdAppsecGetApplicationFindingDetails, nil
+	case "appsec_get_application_sbom":
+		return OperationIdAppsecGetApplicationSbom, nil
 	case "appsec_query_application_findings":
 		return OperationIdAppsecQueryApplicationFindings, nil
 	case "appsec_query_application_scans":
