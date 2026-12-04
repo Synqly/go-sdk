@@ -177,6 +177,554 @@ func (a *AbuseIpdbCredential) validate() error {
 	return nil
 }
 
+type AnthropicAdminCredential struct {
+	Type string
+	// An Admin API key for the Claude Console organization.
+	Token *TokenCredential
+	// Reference to existing Admin API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (a *AnthropicAdminCredential) GetType() string {
+	if a == nil {
+		return ""
+	}
+	return a.Type
+}
+
+func (a *AnthropicAdminCredential) GetToken() *TokenCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Token
+}
+
+func (a *AnthropicAdminCredential) GetTokenId() TokenCredentialId {
+	if a == nil {
+		return ""
+	}
+	return a.TokenId
+}
+
+func (a *AnthropicAdminCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	a.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", a)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		a.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		a.TokenId = valueUnmarshaler.TokenId
+	}
+	a.rawJSON = nil
+	return nil
+}
+
+func (a AnthropicAdminCredential) MarshalJSON() ([]byte, error) {
+	if err := a.validate(); err != nil {
+		return nil, err
+	}
+	if a.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(a.Token, "type", "token")
+	}
+	if a.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: a.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(a.rawJSON) > 0 {
+		return a.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+type AnthropicAdminCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (a *AnthropicAdminCredential) Accept(visitor AnthropicAdminCredentialVisitor) error {
+	if a.Token != nil {
+		return visitor.VisitToken(a.Token)
+	}
+	if a.TokenId != "" {
+		return visitor.VisitTokenId(a.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+func (a *AnthropicAdminCredential) validate() error {
+	if a == nil {
+		return fmt.Errorf("type %T is nil", a)
+	}
+	var fields []string
+	if a.Token != nil {
+		fields = append(fields, "token")
+	}
+	if a.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if a.Type != "" {
+			if len(a.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", a, a.Type)
+		}
+		return fmt.Errorf("type %T is empty", a)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", a, fields)
+	}
+	if a.Type != "" {
+		field := fields[0]
+		if a.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				a,
+				a.Type,
+				a,
+			)
+		}
+	}
+	return nil
+}
+
+type AnthropicComplianceCredential struct {
+	Type string
+	// A Compliance Access Key for Claude Enterprise, which reads members' chats.
+	Token *TokenCredential
+	// Reference to existing Compliance Access Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (a *AnthropicComplianceCredential) GetType() string {
+	if a == nil {
+		return ""
+	}
+	return a.Type
+}
+
+func (a *AnthropicComplianceCredential) GetToken() *TokenCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Token
+}
+
+func (a *AnthropicComplianceCredential) GetTokenId() TokenCredentialId {
+	if a == nil {
+		return ""
+	}
+	return a.TokenId
+}
+
+func (a *AnthropicComplianceCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	a.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", a)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		a.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		a.TokenId = valueUnmarshaler.TokenId
+	}
+	a.rawJSON = nil
+	return nil
+}
+
+func (a AnthropicComplianceCredential) MarshalJSON() ([]byte, error) {
+	if err := a.validate(); err != nil {
+		return nil, err
+	}
+	if a.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(a.Token, "type", "token")
+	}
+	if a.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: a.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(a.rawJSON) > 0 {
+		return a.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+type AnthropicComplianceCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (a *AnthropicComplianceCredential) Accept(visitor AnthropicComplianceCredentialVisitor) error {
+	if a.Token != nil {
+		return visitor.VisitToken(a.Token)
+	}
+	if a.TokenId != "" {
+		return visitor.VisitTokenId(a.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+func (a *AnthropicComplianceCredential) validate() error {
+	if a == nil {
+		return fmt.Errorf("type %T is nil", a)
+	}
+	var fields []string
+	if a.Token != nil {
+		fields = append(fields, "token")
+	}
+	if a.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if a.Type != "" {
+			if len(a.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", a, a.Type)
+		}
+		return fmt.Errorf("type %T is empty", a)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", a, fields)
+	}
+	if a.Type != "" {
+		field := fields[0]
+		if a.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				a,
+				a.Type,
+				a,
+			)
+		}
+	}
+	return nil
+}
+
+type AnthropicEnterpriseCredential struct {
+	Type string
+	// An Enterprise Admin API key for one Claude Enterprise organization.
+	Token *TokenCredential
+	// Reference to existing Enterprise Admin API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (a *AnthropicEnterpriseCredential) GetType() string {
+	if a == nil {
+		return ""
+	}
+	return a.Type
+}
+
+func (a *AnthropicEnterpriseCredential) GetToken() *TokenCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Token
+}
+
+func (a *AnthropicEnterpriseCredential) GetTokenId() TokenCredentialId {
+	if a == nil {
+		return ""
+	}
+	return a.TokenId
+}
+
+func (a *AnthropicEnterpriseCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	a.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", a)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		a.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		a.TokenId = valueUnmarshaler.TokenId
+	}
+	a.rawJSON = nil
+	return nil
+}
+
+func (a AnthropicEnterpriseCredential) MarshalJSON() ([]byte, error) {
+	if err := a.validate(); err != nil {
+		return nil, err
+	}
+	if a.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(a.Token, "type", "token")
+	}
+	if a.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: a.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(a.rawJSON) > 0 {
+		return a.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+type AnthropicEnterpriseCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (a *AnthropicEnterpriseCredential) Accept(visitor AnthropicEnterpriseCredentialVisitor) error {
+	if a.Token != nil {
+		return visitor.VisitToken(a.Token)
+	}
+	if a.TokenId != "" {
+		return visitor.VisitTokenId(a.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+func (a *AnthropicEnterpriseCredential) validate() error {
+	if a == nil {
+		return fmt.Errorf("type %T is nil", a)
+	}
+	var fields []string
+	if a.Token != nil {
+		fields = append(fields, "token")
+	}
+	if a.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if a.Type != "" {
+			if len(a.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", a, a.Type)
+		}
+		return fmt.Errorf("type %T is empty", a)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", a, fields)
+	}
+	if a.Type != "" {
+		field := fields[0]
+		if a.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				a,
+				a.Type,
+				a,
+			)
+		}
+	}
+	return nil
+}
+
+type AnthropicEnterpriseGroupsCredential struct {
+	Type string
+	// An Enterprise Admin API key for all organizations under the parent organization, used to read group members.
+	Token *TokenCredential
+	// Reference to existing All-Organizations Admin API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) GetType() string {
+	if a == nil {
+		return ""
+	}
+	return a.Type
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) GetToken() *TokenCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Token
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) GetTokenId() TokenCredentialId {
+	if a == nil {
+		return ""
+	}
+	return a.TokenId
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	a.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", a)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		a.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		a.TokenId = valueUnmarshaler.TokenId
+	}
+	a.rawJSON = nil
+	return nil
+}
+
+func (a AnthropicEnterpriseGroupsCredential) MarshalJSON() ([]byte, error) {
+	if err := a.validate(); err != nil {
+		return nil, err
+	}
+	if a.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(a.Token, "type", "token")
+	}
+	if a.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: a.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(a.rawJSON) > 0 {
+		return a.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+type AnthropicEnterpriseGroupsCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) Accept(visitor AnthropicEnterpriseGroupsCredentialVisitor) error {
+	if a.Token != nil {
+		return visitor.VisitToken(a.Token)
+	}
+	if a.TokenId != "" {
+		return visitor.VisitTokenId(a.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", a)
+}
+
+func (a *AnthropicEnterpriseGroupsCredential) validate() error {
+	if a == nil {
+		return fmt.Errorf("type %T is nil", a)
+	}
+	var fields []string
+	if a.Token != nil {
+		fields = append(fields, "token")
+	}
+	if a.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if a.Type != "" {
+			if len(a.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", a, a.Type)
+		}
+		return fmt.Errorf("type %T is empty", a)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", a, fields)
+	}
+	if a.Type != "" {
+		field := fields[0]
+		if a.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				a,
+				a.Type,
+				a,
+			)
+		}
+	}
+	return nil
+}
+
 var (
 	apiConfigFieldCredential = big.NewInt(1 << 0)
 	apiConfigFieldUrl        = big.NewInt(1 << 1)
@@ -5697,6 +6245,125 @@ func NewChannelJoinBehaviorFromString(s string) (ChannelJoinBehavior, error) {
 
 func (c ChannelJoinBehavior) Ptr() *ChannelJoinBehavior {
 	return &c
+}
+
+// Configuration for a Claude Enterprise (claude.ai) organization as a chat provider.
+var (
+	chatAnthropicClaudeFieldCredential     = big.NewInt(1 << 0)
+	chatAnthropicClaudeFieldOrganizationId = big.NewInt(1 << 1)
+	chatAnthropicClaudeFieldUrl            = big.NewInt(1 << 2)
+)
+
+type ChatAnthropicClaude struct {
+	Credential *AnthropicComplianceCredential `json:"credential" url:"credential"`
+	// ID of the Claude Enterprise organization to read. Required when the key reaches more than one organization.
+	OrganizationId *string `json:"organization_id,omitempty" url:"organization_id,omitempty"`
+	// Base URL for the Claude API. Only required for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChatAnthropicClaude) GetCredential() *AnthropicComplianceCredential {
+	if c == nil {
+		return nil
+	}
+	return c.Credential
+}
+
+func (c *ChatAnthropicClaude) GetOrganizationId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.OrganizationId
+}
+
+func (c *ChatAnthropicClaude) GetUrl() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Url
+}
+
+func (c *ChatAnthropicClaude) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChatAnthropicClaude) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatAnthropicClaude) SetCredential(credential *AnthropicComplianceCredential) {
+	c.Credential = credential
+	c.require(chatAnthropicClaudeFieldCredential)
+}
+
+// SetOrganizationId sets the OrganizationId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatAnthropicClaude) SetOrganizationId(organizationId *string) {
+	c.OrganizationId = organizationId
+	c.require(chatAnthropicClaudeFieldOrganizationId)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatAnthropicClaude) SetUrl(url *string) {
+	c.Url = url
+	c.require(chatAnthropicClaudeFieldUrl)
+}
+
+func (c *ChatAnthropicClaude) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChatAnthropicClaude
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChatAnthropicClaude(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = nil
+	return nil
+}
+
+func (c *ChatAnthropicClaude) MarshalJSON() ([]byte, error) {
+	type embed ChatAnthropicClaude
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChatAnthropicClaude) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
 }
 
 // Configuration for Microsoft 365 Copilot.
@@ -17630,6 +18297,227 @@ func (i IdentityPingOneDataset) Ptr() *IdentityPingOneDataset {
 	return &i
 }
 
+// Configuration for a Claude Enterprise (claude.ai) organization as an identity provider.
+var (
+	identityAnthropicClaudeFieldCredential       = big.NewInt(1 << 0)
+	identityAnthropicClaudeFieldGroupsCredential = big.NewInt(1 << 1)
+	identityAnthropicClaudeFieldUrl              = big.NewInt(1 << 2)
+)
+
+type IdentityAnthropicClaude struct {
+	Credential *AnthropicEnterpriseCredential `json:"credential" url:"credential"`
+	// Only necessary if the main credential cannot list who belongs to each group.
+	GroupsCredential *AnthropicEnterpriseGroupsCredential `json:"groups_credential,omitempty" url:"groups_credential,omitempty"`
+	// Base URL for the Claude API. Only required for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *IdentityAnthropicClaude) GetCredential() *AnthropicEnterpriseCredential {
+	if i == nil {
+		return nil
+	}
+	return i.Credential
+}
+
+func (i *IdentityAnthropicClaude) GetGroupsCredential() *AnthropicEnterpriseGroupsCredential {
+	if i == nil {
+		return nil
+	}
+	return i.GroupsCredential
+}
+
+func (i *IdentityAnthropicClaude) GetUrl() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Url
+}
+
+func (i *IdentityAnthropicClaude) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *IdentityAnthropicClaude) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAnthropicClaude) SetCredential(credential *AnthropicEnterpriseCredential) {
+	i.Credential = credential
+	i.require(identityAnthropicClaudeFieldCredential)
+}
+
+// SetGroupsCredential sets the GroupsCredential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAnthropicClaude) SetGroupsCredential(groupsCredential *AnthropicEnterpriseGroupsCredential) {
+	i.GroupsCredential = groupsCredential
+	i.require(identityAnthropicClaudeFieldGroupsCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAnthropicClaude) SetUrl(url *string) {
+	i.Url = url
+	i.require(identityAnthropicClaudeFieldUrl)
+}
+
+func (i *IdentityAnthropicClaude) UnmarshalJSON(data []byte) error {
+	type unmarshaler IdentityAnthropicClaude
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = IdentityAnthropicClaude(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = nil
+	return nil
+}
+
+func (i *IdentityAnthropicClaude) MarshalJSON() ([]byte, error) {
+	type embed IdentityAnthropicClaude
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *IdentityAnthropicClaude) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+// Configuration for a Claude Console (Claude API) organization as an identity provider.
+var (
+	identityAnthropicPlatformFieldCredential = big.NewInt(1 << 0)
+	identityAnthropicPlatformFieldUrl        = big.NewInt(1 << 1)
+)
+
+type IdentityAnthropicPlatform struct {
+	Credential *AnthropicAdminCredential `json:"credential" url:"credential"`
+	// Base URL for the Claude API. Only required for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *IdentityAnthropicPlatform) GetCredential() *AnthropicAdminCredential {
+	if i == nil {
+		return nil
+	}
+	return i.Credential
+}
+
+func (i *IdentityAnthropicPlatform) GetUrl() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Url
+}
+
+func (i *IdentityAnthropicPlatform) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *IdentityAnthropicPlatform) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAnthropicPlatform) SetCredential(credential *AnthropicAdminCredential) {
+	i.Credential = credential
+	i.require(identityAnthropicPlatformFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityAnthropicPlatform) SetUrl(url *string) {
+	i.Url = url
+	i.require(identityAnthropicPlatformFieldUrl)
+}
+
+func (i *IdentityAnthropicPlatform) UnmarshalJSON(data []byte) error {
+	type unmarshaler IdentityAnthropicPlatform
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = IdentityAnthropicPlatform(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = nil
+	return nil
+}
+
+func (i *IdentityAnthropicPlatform) MarshalJSON() ([]byte, error) {
+	type embed IdentityAnthropicPlatform
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *IdentityAnthropicPlatform) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
 // Configuration for Ashby Identity.
 //
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ashby-identity-setup)
@@ -25769,6 +26657,8 @@ type ProviderConfig struct {
 	AssetsTenableCloud *AssetsTenableCloud
 	// Configuration for a mock Tenable Cloud Assets provider
 	AssetsTenableCloudMock *AssetsTenableCloudMock
+	// Configuration for a Claude Enterprise (claude.ai) organization as a chat provider.
+	ChatAnthropicClaude *ChatAnthropicClaude
 	// Configuration for Microsoft 365 Copilot.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/microsoft-copilot-chat-setup)
@@ -25919,6 +26809,10 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/secureframe-grc-setup)
 	GrcSecureframe *GrcSecureframe
+	// Configuration for a Claude Enterprise (claude.ai) organization as an identity provider.
+	IdentityAnthropicClaude *IdentityAnthropicClaude
+	// Configuration for a Claude Console (Claude API) organization as an identity provider.
+	IdentityAnthropicPlatform *IdentityAnthropicPlatform
 	// Configuration for Ashby Identity.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ashby-identity-setup)
@@ -26579,6 +27473,13 @@ func (p *ProviderConfig) GetAssetsTenableCloudMock() *AssetsTenableCloudMock {
 	return p.AssetsTenableCloudMock
 }
 
+func (p *ProviderConfig) GetChatAnthropicClaude() *ChatAnthropicClaude {
+	if p == nil {
+		return nil
+	}
+	return p.ChatAnthropicClaude
+}
+
 func (p *ProviderConfig) GetChatMicrosoftCopilot() *ChatMicrosoftCopilot {
 	if p == nil {
 		return nil
@@ -26899,6 +27800,20 @@ func (p *ProviderConfig) GetGrcSecureframe() *GrcSecureframe {
 		return nil
 	}
 	return p.GrcSecureframe
+}
+
+func (p *ProviderConfig) GetIdentityAnthropicClaude() *IdentityAnthropicClaude {
+	if p == nil {
+		return nil
+	}
+	return p.IdentityAnthropicClaude
+}
+
+func (p *ProviderConfig) GetIdentityAnthropicPlatform() *IdentityAnthropicPlatform {
+	if p == nil {
+		return nil
+	}
+	return p.IdentityAnthropicPlatform
 }
 
 func (p *ProviderConfig) GetIdentityAshby() *IdentityAshby {
@@ -27934,6 +28849,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.AssetsTenableCloudMock = value
+	case "chat_anthropic_claude":
+		value := new(ChatAnthropicClaude)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.ChatAnthropicClaude = value
 	case "chat_microsoft_copilot":
 		value := new(ChatMicrosoftCopilot)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -28210,6 +29131,18 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.GrcSecureframe = value
+	case "identity_anthropic_claude":
+		value := new(IdentityAnthropicClaude)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.IdentityAnthropicClaude = value
+	case "identity_anthropic_platform":
+		value := new(IdentityAnthropicPlatform)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.IdentityAnthropicPlatform = value
 	case "identity_ashby":
 		value := new(IdentityAshby)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -29017,6 +29950,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.AssetsTenableCloudMock != nil {
 		return internal.MarshalJSONWithExtraProperty(p.AssetsTenableCloudMock, "type", "assets_tenable_cloud_mock")
 	}
+	if p.ChatAnthropicClaude != nil {
+		return internal.MarshalJSONWithExtraProperty(p.ChatAnthropicClaude, "type", "chat_anthropic_claude")
+	}
 	if p.ChatMicrosoftCopilot != nil {
 		return internal.MarshalJSONWithExtraProperty(p.ChatMicrosoftCopilot, "type", "chat_microsoft_copilot")
 	}
@@ -29154,6 +30090,12 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	}
 	if p.GrcSecureframe != nil {
 		return internal.MarshalJSONWithExtraProperty(p.GrcSecureframe, "type", "grc_secureframe")
+	}
+	if p.IdentityAnthropicClaude != nil {
+		return internal.MarshalJSONWithExtraProperty(p.IdentityAnthropicClaude, "type", "identity_anthropic_claude")
+	}
+	if p.IdentityAnthropicPlatform != nil {
+		return internal.MarshalJSONWithExtraProperty(p.IdentityAnthropicPlatform, "type", "identity_anthropic_platform")
 	}
 	if p.IdentityAshby != nil {
 		return internal.MarshalJSONWithExtraProperty(p.IdentityAshby, "type", "identity_ashby")
@@ -29543,6 +30485,7 @@ type ProviderConfigVisitor interface {
 	VisitAssetsTaniumCloudMock(*AssetsTaniumCloudMock) error
 	VisitAssetsTenableCloud(*AssetsTenableCloud) error
 	VisitAssetsTenableCloudMock(*AssetsTenableCloudMock) error
+	VisitChatAnthropicClaude(*ChatAnthropicClaude) error
 	VisitChatMicrosoftCopilot(*ChatMicrosoftCopilot) error
 	VisitChatMicrosoftTeams(*ChatMicrosoftTeams) error
 	VisitChatOpenaiChatgpt(*ChatOpenAiChatGpt) error
@@ -29589,6 +30532,8 @@ type ProviderConfigVisitor interface {
 	VisitEndpointmanagementNinjaone(*EndpointmanagementNinjaone) error
 	VisitGrcDrata(*GrcDrata) error
 	VisitGrcSecureframe(*GrcSecureframe) error
+	VisitIdentityAnthropicClaude(*IdentityAnthropicClaude) error
+	VisitIdentityAnthropicPlatform(*IdentityAnthropicPlatform) error
 	VisitIdentityAshby(*IdentityAshby) error
 	VisitIdentityAwsIam(*IdentityAwsIam) error
 	VisitIdentityCrowdstrike(*IdentityCrowdStrike) error
@@ -29815,6 +30760,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	if p.AssetsTenableCloudMock != nil {
 		return visitor.VisitAssetsTenableCloudMock(p.AssetsTenableCloudMock)
 	}
+	if p.ChatAnthropicClaude != nil {
+		return visitor.VisitChatAnthropicClaude(p.ChatAnthropicClaude)
+	}
 	if p.ChatMicrosoftCopilot != nil {
 		return visitor.VisitChatMicrosoftCopilot(p.ChatMicrosoftCopilot)
 	}
@@ -29952,6 +30900,12 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.GrcSecureframe != nil {
 		return visitor.VisitGrcSecureframe(p.GrcSecureframe)
+	}
+	if p.IdentityAnthropicClaude != nil {
+		return visitor.VisitIdentityAnthropicClaude(p.IdentityAnthropicClaude)
+	}
+	if p.IdentityAnthropicPlatform != nil {
+		return visitor.VisitIdentityAnthropicPlatform(p.IdentityAnthropicPlatform)
 	}
 	if p.IdentityAshby != nil {
 		return visitor.VisitIdentityAshby(p.IdentityAshby)
@@ -30414,6 +31368,9 @@ func (p *ProviderConfig) validate() error {
 	if p.AssetsTenableCloudMock != nil {
 		fields = append(fields, "assets_tenable_cloud_mock")
 	}
+	if p.ChatAnthropicClaude != nil {
+		fields = append(fields, "chat_anthropic_claude")
+	}
 	if p.ChatMicrosoftCopilot != nil {
 		fields = append(fields, "chat_microsoft_copilot")
 	}
@@ -30551,6 +31508,12 @@ func (p *ProviderConfig) validate() error {
 	}
 	if p.GrcSecureframe != nil {
 		fields = append(fields, "grc_secureframe")
+	}
+	if p.IdentityAnthropicClaude != nil {
+		fields = append(fields, "identity_anthropic_claude")
+	}
+	if p.IdentityAnthropicPlatform != nil {
+		fields = append(fields, "identity_anthropic_platform")
 	}
 	if p.IdentityAshby != nil {
 		fields = append(fields, "identity_ashby")
@@ -30999,6 +31962,8 @@ const (
 	ProviderConfigIdAssetsTenableCloud ProviderConfigId = "assets_tenable_cloud"
 	// [MOCK] Tenable Cloud
 	ProviderConfigIdAssetsTenableCloudMock ProviderConfigId = "assets_tenable_cloud_mock"
+	// Claude Enterprise
+	ProviderConfigIdChatAnthropicClaude ProviderConfigId = "chat_anthropic_claude"
 	// Microsoft 365 Copilot
 	ProviderConfigIdChatMicrosoftCopilot ProviderConfigId = "chat_microsoft_copilot"
 	// Microsoft Teams
@@ -31091,6 +32056,10 @@ const (
 	ProviderConfigIdGrcDrata ProviderConfigId = "grc_drata"
 	// Secureframe
 	ProviderConfigIdGrcSecureframe ProviderConfigId = "grc_secureframe"
+	// Claude Enterprise
+	ProviderConfigIdIdentityAnthropicClaude ProviderConfigId = "identity_anthropic_claude"
+	// Claude Console
+	ProviderConfigIdIdentityAnthropicPlatform ProviderConfigId = "identity_anthropic_platform"
 	// Ashby Identity
 	ProviderConfigIdIdentityAshby ProviderConfigId = "identity_ashby"
 	// AWS IAM Identity
@@ -31399,6 +32368,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdAssetsTenableCloud, nil
 	case "assets_tenable_cloud_mock":
 		return ProviderConfigIdAssetsTenableCloudMock, nil
+	case "chat_anthropic_claude":
+		return ProviderConfigIdChatAnthropicClaude, nil
 	case "chat_microsoft_copilot":
 		return ProviderConfigIdChatMicrosoftCopilot, nil
 	case "chat_microsoft_teams":
@@ -31491,6 +32462,10 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdGrcDrata, nil
 	case "grc_secureframe":
 		return ProviderConfigIdGrcSecureframe, nil
+	case "identity_anthropic_claude":
+		return ProviderConfigIdIdentityAnthropicClaude, nil
+	case "identity_anthropic_platform":
+		return ProviderConfigIdIdentityAnthropicPlatform, nil
 	case "identity_ashby":
 		return ProviderConfigIdIdentityAshby, nil
 	case "identity_aws_iam":
