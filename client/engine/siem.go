@@ -2232,6 +2232,262 @@ func (q *QuerySiemEventsResponse) String() string {
 	return fmt.Sprintf("%#v", q)
 }
 
+// A partial update to one case, in OCSF attributes. Absent fields are left unchanged. An empty request, a field this type does not define, and anything the provider cannot apply are rejected with a `400`, so a `2xx` means the whole request was applied. Each `400` is a Problem: `detail` says what was wrong, `remediation` what to send instead, and `context.parameter` names the field at fault.
+var (
+	updateCaseRequestFieldStatusId  = big.NewInt(1 << 0)
+	updateCaseRequestFieldVerdictId = big.NewInt(1 << 1)
+	updateCaseRequestFieldComment   = big.NewInt(1 << 2)
+	updateCaseRequestFieldAssignee  = big.NewInt(1 << 3)
+)
+
+type UpdateCaseRequest struct {
+	// The status to move the case to. Unknown (`0`) and Other (`99`) are rejected with a `400`.
+	StatusId *incidentfinding.StatusId `json:"status_id,omitempty" url:"status_id,omitempty"`
+	// The analyst verdict to record. Unknown (`0`) clears it where the provider supports clearing a verdict, and is rejected with a `400` otherwise.
+	VerdictId *incidentfinding.VerdictId `json:"verdict_id,omitempty" url:"verdict_id,omitempty"`
+	// A comment to append to the case.
+	Comment *string `json:"comment,omitempty" url:"comment,omitempty"`
+	// Who to assign the case to, by exactly one of `email_addr` or `uid`; `{}` unassigns where the provider supports it, and is rejected with a `400` otherwise. Any other attribute, or an identifier sent as `null`, is rejected with a `400`.
+	Assignee *AlertAssignee `json:"assignee,omitempty" url:"assignee,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateCaseRequest) GetStatusId() *incidentfinding.StatusId {
+	if u == nil {
+		return nil
+	}
+	return u.StatusId
+}
+
+func (u *UpdateCaseRequest) GetVerdictId() *incidentfinding.VerdictId {
+	if u == nil {
+		return nil
+	}
+	return u.VerdictId
+}
+
+func (u *UpdateCaseRequest) GetComment() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Comment
+}
+
+func (u *UpdateCaseRequest) GetAssignee() *AlertAssignee {
+	if u == nil {
+		return nil
+	}
+	return u.Assignee
+}
+
+func (u *UpdateCaseRequest) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateCaseRequest) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetStatusId sets the StatusId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCaseRequest) SetStatusId(statusId *incidentfinding.StatusId) {
+	u.StatusId = statusId
+	u.require(updateCaseRequestFieldStatusId)
+}
+
+// SetVerdictId sets the VerdictId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCaseRequest) SetVerdictId(verdictId *incidentfinding.VerdictId) {
+	u.VerdictId = verdictId
+	u.require(updateCaseRequestFieldVerdictId)
+}
+
+// SetComment sets the Comment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCaseRequest) SetComment(comment *string) {
+	u.Comment = comment
+	u.require(updateCaseRequestFieldComment)
+}
+
+// SetAssignee sets the Assignee field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCaseRequest) SetAssignee(assignee *AlertAssignee) {
+	u.Assignee = assignee
+	u.require(updateCaseRequestFieldAssignee)
+}
+
+func (u *UpdateCaseRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateCaseRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateCaseRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = nil
+	return nil
+}
+
+func (u *UpdateCaseRequest) MarshalJSON() ([]byte, error) {
+	type embed UpdateCaseRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateCaseRequest) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateSiemCaseResponseFieldMessages = big.NewInt(1 << 0)
+	updateSiemCaseResponseFieldMeta     = big.NewInt(1 << 1)
+	updateSiemCaseResponseFieldResult   = big.NewInt(1 << 2)
+)
+
+type UpdateSiemCaseResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// The updated case, as Get Case returns it. Omitted when it could not be read back; `messages` says why.
+	Result *incidentfinding.IncidentFinding `json:"result,omitempty" url:"result,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateSiemCaseResponse) GetMessages() *MessagesResponse {
+	if u == nil {
+		return nil
+	}
+	return u.Messages
+}
+
+func (u *UpdateSiemCaseResponse) GetMeta() *MetaResponse {
+	if u == nil {
+		return nil
+	}
+	return u.Meta
+}
+
+func (u *UpdateSiemCaseResponse) GetResult() *incidentfinding.IncidentFinding {
+	if u == nil {
+		return nil
+	}
+	return u.Result
+}
+
+func (u *UpdateSiemCaseResponse) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateSiemCaseResponse) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateSiemCaseResponse) SetMessages(messages *MessagesResponse) {
+	u.Messages = messages
+	u.require(updateSiemCaseResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateSiemCaseResponse) SetMeta(meta *MetaResponse) {
+	u.Meta = meta
+	u.require(updateSiemCaseResponseFieldMeta)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateSiemCaseResponse) SetResult(result *incidentfinding.IncidentFinding) {
+	u.Result = result
+	u.require(updateSiemCaseResponseFieldResult)
+}
+
+func (u *UpdateSiemCaseResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateSiemCaseResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateSiemCaseResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = nil
+	return nil
+}
+
+func (u *UpdateSiemCaseResponse) MarshalJSON() ([]byte, error) {
+	type embed UpdateSiemCaseResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateSiemCaseResponse) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
 var (
 	updateSiemAlertRequestInputFieldMeta = big.NewInt(1 << 0)
 )
@@ -2269,5 +2525,45 @@ func (u *UpdateSiemAlertRequestInput) UnmarshalJSON(data []byte) error {
 }
 
 func (u *UpdateSiemAlertRequestInput) MarshalJSON() ([]byte, error) {
+	return json.Marshal(u.Body)
+}
+
+var (
+	updateSiemCaseRequestFieldMeta = big.NewInt(1 << 0)
+)
+
+type UpdateSiemCaseRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string          `json:"-" url:"meta,omitempty"`
+	Body *UpdateCaseRequest `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateSiemCaseRequest) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateSiemCaseRequest) SetMeta(meta []*string) {
+	u.Meta = meta
+	u.require(updateSiemCaseRequestFieldMeta)
+}
+
+func (u *UpdateSiemCaseRequest) UnmarshalJSON(data []byte) error {
+	body := new(UpdateCaseRequest)
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	u.Body = body
+	return nil
+}
+
+func (u *UpdateSiemCaseRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(u.Body)
 }

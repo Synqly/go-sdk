@@ -27081,6 +27081,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/google-security-operations-siem-setup)
 	SiemGoogleSecurityOperations *SiemGoogleSecurityOperations
+	// Configuration for Huntress Managed SIEM.
+	SiemHuntress *SiemHuntress
 	// Configuration for the Synqly mock in-memory SIEM Provider. This provider is for testing purposes only and does not retain events pushed to it.
 	SiemMockSiem *SiemMock
 	// Configuration for OpenSearch search and analytics engine. Supports both managed and self-hosted OpenSearch deployments
@@ -28221,6 +28223,13 @@ func (p *ProviderConfig) GetSiemGoogleSecurityOperations() *SiemGoogleSecurityOp
 		return nil
 	}
 	return p.SiemGoogleSecurityOperations
+}
+
+func (p *ProviderConfig) GetSiemHuntress() *SiemHuntress {
+	if p == nil {
+		return nil
+	}
+	return p.SiemHuntress
 }
 
 func (p *ProviderConfig) GetSiemMockSiem() *SiemMock {
@@ -29526,6 +29535,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.SiemGoogleSecurityOperations = value
+	case "siem_huntress":
+		value := new(SiemHuntress)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.SiemHuntress = value
 	case "siem_mock_siem":
 		value := new(SiemMock)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30378,6 +30393,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.SiemGoogleSecurityOperations != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SiemGoogleSecurityOperations, "type", "siem_google_security_operations")
 	}
+	if p.SiemHuntress != nil {
+		return internal.MarshalJSONWithExtraProperty(p.SiemHuntress, "type", "siem_huntress")
+	}
 	if p.SiemMockSiem != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SiemMockSiem, "type", "siem_mock_siem")
 	}
@@ -30745,6 +30763,7 @@ type ProviderConfigVisitor interface {
 	VisitSiemElasticsearch(*SiemElasticsearch) error
 	VisitSiemGoogleChronicle(*SiemGoogleChronicle) error
 	VisitSiemGoogleSecurityOperations(*SiemGoogleSecurityOperations) error
+	VisitSiemHuntress(*SiemHuntress) error
 	VisitSiemMockSiem(*SiemMock) error
 	VisitSiemOpensearch(*SiemOpenSearch) error
 	VisitSiemPanther(*SiemPanther) error
@@ -31195,6 +31214,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.SiemGoogleSecurityOperations != nil {
 		return visitor.VisitSiemGoogleSecurityOperations(p.SiemGoogleSecurityOperations)
+	}
+	if p.SiemHuntress != nil {
+		return visitor.VisitSiemHuntress(p.SiemHuntress)
 	}
 	if p.SiemMockSiem != nil {
 		return visitor.VisitSiemMockSiem(p.SiemMockSiem)
@@ -31810,6 +31832,9 @@ func (p *ProviderConfig) validate() error {
 	if p.SiemGoogleSecurityOperations != nil {
 		fields = append(fields, "siem_google_security_operations")
 	}
+	if p.SiemHuntress != nil {
+		fields = append(fields, "siem_huntress")
+	}
 	if p.SiemMockSiem != nil {
 		fields = append(fields, "siem_mock_siem")
 	}
@@ -32323,6 +32348,8 @@ const (
 	ProviderConfigIdSiemGoogleChronicle ProviderConfigId = "siem_google_chronicle"
 	// Google Security Operations
 	ProviderConfigIdSiemGoogleSecurityOperations ProviderConfigId = "siem_google_security_operations"
+	// Huntress Managed SIEM
+	ProviderConfigIdSiemHuntress ProviderConfigId = "siem_huntress"
 	// Synqly Test Provider
 	ProviderConfigIdSiemMock ProviderConfigId = "siem_mock_siem"
 	// OpenSearch SIEM
@@ -32733,6 +32760,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdSiemGoogleChronicle, nil
 	case "siem_google_security_operations":
 		return ProviderConfigIdSiemGoogleSecurityOperations, nil
+	case "siem_huntress":
+		return ProviderConfigIdSiemHuntress, nil
 	case "siem_mock_siem":
 		return ProviderConfigIdSiemMock, nil
 	case "siem_opensearch":
@@ -36822,6 +36851,108 @@ func (s *SevcoCredential) validate() error {
 		}
 	}
 	return nil
+}
+
+// Configuration for Huntress Managed SIEM.
+var (
+	siemHuntressFieldCredential = big.NewInt(1 << 0)
+	siemHuntressFieldUrl        = big.NewInt(1 << 1)
+)
+
+type SiemHuntress struct {
+	Credential *HuntressCredential `json:"credential" url:"credential"`
+	// The base URL of the Huntress API.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SiemHuntress) GetCredential() *HuntressCredential {
+	if s == nil {
+		return nil
+	}
+	return s.Credential
+}
+
+func (s *SiemHuntress) GetUrl() string {
+	if s == nil {
+		return ""
+	}
+	return s.Url
+}
+
+func (s *SiemHuntress) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SiemHuntress) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SiemHuntress) SetCredential(credential *HuntressCredential) {
+	s.Credential = credential
+	s.require(siemHuntressFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SiemHuntress) SetUrl(url string) {
+	s.Url = url
+	s.require(siemHuntressFieldUrl)
+}
+
+func (s *SiemHuntress) UnmarshalJSON(data []byte) error {
+	type unmarshaler SiemHuntress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SiemHuntress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *SiemHuntress) MarshalJSON() ([]byte, error) {
+	type embed SiemHuntress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SiemHuntress) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 type SinkAwsSqsEventsPerMessage string

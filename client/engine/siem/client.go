@@ -257,3 +257,23 @@ func (c *Client) GetCase(
     return response.Body, nil
 }
 
+// Updates a case's status, verdict, assignee or comments. Absent fields are left unchanged. An empty request, a field this request does not define, and anything the provider cannot apply are rejected with a `400`, so a `2xx` means the whole request was applied.
+func (c *Client) UpdateCase(
+    ctx context.Context,
+    // Uid of the case (URL encoded). This will be `metadata.uid` in the OCSF model, as Query Cases and Get Case return it.
+    id string,
+    request *engine.UpdateSiemCaseRequest,
+    opts ...option.RequestOption,
+) (*engine.UpdateSiemCaseResponse, error){
+    response, err := c.WithRawResponse.UpdateCase(
+        ctx,
+        id,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
