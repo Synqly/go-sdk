@@ -27053,6 +27053,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/knowbe4-securityawareness-setup)
 	SecurityawarenessKnowbe4 *SecurityAwarenessKnowBe4
+	// Configuration for Mimecast Cloud Gateway as a security awareness provider.
+	SecurityawarenessMimecastCloudGateway *SecurityAwarenessMimecastCloudGateway
 	// Configuration for Amazon Security Lake as a SIEM provider.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/amazonsecuritylake-siem-setup)
@@ -28163,6 +28165,13 @@ func (p *ProviderConfig) GetSecurityawarenessKnowbe4() *SecurityAwarenessKnowBe4
 		return nil
 	}
 	return p.SecurityawarenessKnowbe4
+}
+
+func (p *ProviderConfig) GetSecurityawarenessMimecastCloudGateway() *SecurityAwarenessMimecastCloudGateway {
+	if p == nil {
+		return nil
+	}
+	return p.SecurityawarenessMimecastCloudGateway
 }
 
 func (p *ProviderConfig) GetSiemAmazonSecurityLake() *SiemAmazonSecurityLake {
@@ -29469,6 +29478,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.SecurityawarenessKnowbe4 = value
+	case "securityawareness_mimecast_cloud_gateway":
+		value := new(SecurityAwarenessMimecastCloudGateway)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.SecurityawarenessMimecastCloudGateway = value
 	case "siem_amazon_security_lake":
 		value := new(SiemAmazonSecurityLake)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30339,6 +30354,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.SecurityawarenessKnowbe4 != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SecurityawarenessKnowbe4, "type", "securityawareness_knowbe4")
 	}
+	if p.SecurityawarenessMimecastCloudGateway != nil {
+		return internal.MarshalJSONWithExtraProperty(p.SecurityawarenessMimecastCloudGateway, "type", "securityawareness_mimecast_cloud_gateway")
+	}
 	if p.SiemAmazonSecurityLake != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SiemAmazonSecurityLake, "type", "siem_amazon_security_lake")
 	}
@@ -30719,6 +30737,7 @@ type ProviderConfigVisitor interface {
 	VisitNotificationsSlackWebhook(*NotificationsSlackWebhook) error
 	VisitNotificationsTeams(*NotificationsTeams) error
 	VisitSecurityawarenessKnowbe4(*SecurityAwarenessKnowBe4) error
+	VisitSecurityawarenessMimecastCloudGateway(*SecurityAwarenessMimecastCloudGateway) error
 	VisitSiemAmazonSecurityLake(*SiemAmazonSecurityLake) error
 	VisitSiemArtemis(*SiemArtemis) error
 	VisitSiemCrowdstrike(*SiemCrowdstrike) error
@@ -31152,6 +31171,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.SecurityawarenessKnowbe4 != nil {
 		return visitor.VisitSecurityawarenessKnowbe4(p.SecurityawarenessKnowbe4)
+	}
+	if p.SecurityawarenessMimecastCloudGateway != nil {
+		return visitor.VisitSecurityawarenessMimecastCloudGateway(p.SecurityawarenessMimecastCloudGateway)
 	}
 	if p.SiemAmazonSecurityLake != nil {
 		return visitor.VisitSiemAmazonSecurityLake(p.SiemAmazonSecurityLake)
@@ -31764,6 +31786,9 @@ func (p *ProviderConfig) validate() error {
 	if p.SecurityawarenessKnowbe4 != nil {
 		fields = append(fields, "securityawareness_knowbe4")
 	}
+	if p.SecurityawarenessMimecastCloudGateway != nil {
+		fields = append(fields, "securityawareness_mimecast_cloud_gateway")
+	}
 	if p.SiemAmazonSecurityLake != nil {
 		fields = append(fields, "siem_amazon_security_lake")
 	}
@@ -32282,6 +32307,8 @@ const (
 	ProviderConfigIdNotificationsTeams ProviderConfigId = "notifications_teams"
 	// KnowBe4 Security Awareness Training (KSAT)
 	ProviderConfigIdSecurityAwarenessKnowBe4 ProviderConfigId = "securityawareness_knowbe4"
+	// Mimecast Cloud Gateway
+	ProviderConfigIdSecurityAwarenessMimecastCloudGateway ProviderConfigId = "securityawareness_mimecast_cloud_gateway"
 	// Amazon Security Lake
 	ProviderConfigIdSiemAmazonSecurityLake ProviderConfigId = "siem_amazon_security_lake"
 	// Artemis Security AI SIEM
@@ -32690,6 +32717,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdNotificationsTeams, nil
 	case "securityawareness_knowbe4":
 		return ProviderConfigIdSecurityAwarenessKnowBe4, nil
+	case "securityawareness_mimecast_cloud_gateway":
+		return ProviderConfigIdSecurityAwarenessMimecastCloudGateway, nil
 	case "siem_amazon_security_lake":
 		return ProviderConfigIdSiemAmazonSecurityLake, nil
 	case "siem_artemis":
@@ -35869,6 +35898,109 @@ func (s *SecurityAwarenessKnowBe4) MarshalJSON() ([]byte, error) {
 }
 
 func (s *SecurityAwarenessKnowBe4) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// Configuration for Mimecast Cloud Gateway as a security awareness provider.
+var (
+	securityAwarenessMimecastCloudGatewayFieldApiGateway = big.NewInt(1 << 0)
+	securityAwarenessMimecastCloudGatewayFieldCredential = big.NewInt(1 << 1)
+)
+
+type SecurityAwarenessMimecastCloudGateway struct {
+	// Option to override the Mimecast API region. If not specified this defaults to the `global` region. For more information, see the [Mimecast API Gateway documentation](https://developer.services.mimecast.com/api-overview#api-gateway-options).
+	ApiGateway *MimecastApiGateway `json:"api_gateway,omitempty" url:"api_gateway,omitempty"`
+	// Client ID and client secret of a Mimecast API 2.0 application.
+	Credential *MimecastCloudGatewayCredential `json:"credential" url:"credential"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) GetApiGateway() *MimecastApiGateway {
+	if s == nil {
+		return nil
+	}
+	return s.ApiGateway
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) GetCredential() *MimecastCloudGatewayCredential {
+	if s == nil {
+		return nil
+	}
+	return s.Credential
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetApiGateway sets the ApiGateway field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SecurityAwarenessMimecastCloudGateway) SetApiGateway(apiGateway *MimecastApiGateway) {
+	s.ApiGateway = apiGateway
+	s.require(securityAwarenessMimecastCloudGatewayFieldApiGateway)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SecurityAwarenessMimecastCloudGateway) SetCredential(credential *MimecastCloudGatewayCredential) {
+	s.Credential = credential
+	s.require(securityAwarenessMimecastCloudGatewayFieldCredential)
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) UnmarshalJSON(data []byte) error {
+	type unmarshaler SecurityAwarenessMimecastCloudGateway
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SecurityAwarenessMimecastCloudGateway(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) MarshalJSON() ([]byte, error) {
+	type embed SecurityAwarenessMimecastCloudGateway
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SecurityAwarenessMimecastCloudGateway) String() string {
 	if s == nil {
 		return "<nil>"
 	}
