@@ -1924,15 +1924,18 @@ func (l *ListIntegrationsResponse) String() string {
 }
 
 var (
-	patchIntegrationResponseFieldResult             = big.NewInt(1 << 0)
-	patchIntegrationResponseFieldCredentialsCreated = big.NewInt(1 << 1)
-	patchIntegrationResponseFieldMessages           = big.NewInt(1 << 2)
+	patchIntegrationResponseFieldResult                    = big.NewInt(1 << 0)
+	patchIntegrationResponseFieldCredentialsCreated        = big.NewInt(1 << 1)
+	patchIntegrationResponseFieldOauthAppAuthorizationLink = big.NewInt(1 << 2)
+	patchIntegrationResponseFieldMessages                  = big.NewInt(1 << 3)
 )
 
 type PatchIntegrationResponse struct {
 	Result *Integration `json:"result" url:"result"`
 	// Credentials created and attached to the integration as a result of this patch. Populated only when the request added a credential to an integration that previously had none; empty otherwise.
 	CredentialsCreated []*CredentialResponse `json:"credentials_created,omitempty" url:"credentials_created,omitempty"`
+	// Link to a consent that requests the permissions the integration's updated scopes need. Present only when the patch added a scope whose operation needs a permission the install lacks, this deployment can run the consent, and the caller may authorize the integration. The administrator's browser ends on the deployment's result page; to send it elsewhere, discard this link and call Authorize Integration with a `return_url`.
+	OauthAppAuthorizationLink *OAuthAppAuthorizationLink `json:"oauth_app_authorization_link,omitempty" url:"oauth_app_authorization_link,omitempty"`
 	// Warnings or issues that occurred during the patch that did not prevent it from succeeding, such as a scheduled operation frequency that was automatically raised to a supported minimum.
 	Messages *IntegrationMessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
 
@@ -1955,6 +1958,13 @@ func (p *PatchIntegrationResponse) GetCredentialsCreated() []*CredentialResponse
 		return nil
 	}
 	return p.CredentialsCreated
+}
+
+func (p *PatchIntegrationResponse) GetOauthAppAuthorizationLink() *OAuthAppAuthorizationLink {
+	if p == nil {
+		return nil
+	}
+	return p.OauthAppAuthorizationLink
 }
 
 func (p *PatchIntegrationResponse) GetMessages() *IntegrationMessagesResponse {
@@ -1990,6 +2000,13 @@ func (p *PatchIntegrationResponse) SetResult(result *Integration) {
 func (p *PatchIntegrationResponse) SetCredentialsCreated(credentialsCreated []*CredentialResponse) {
 	p.CredentialsCreated = credentialsCreated
 	p.require(patchIntegrationResponseFieldCredentialsCreated)
+}
+
+// SetOauthAppAuthorizationLink sets the OauthAppAuthorizationLink field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PatchIntegrationResponse) SetOauthAppAuthorizationLink(oauthAppAuthorizationLink *OAuthAppAuthorizationLink) {
+	p.OauthAppAuthorizationLink = oauthAppAuthorizationLink
+	p.require(patchIntegrationResponseFieldOauthAppAuthorizationLink)
 }
 
 // SetMessages sets the Messages field and marks it as non-optional;
@@ -2044,15 +2061,18 @@ func (p *PatchIntegrationResponse) String() string {
 type UpdateIntegrationRequest = *Integration
 
 var (
-	updateIntegrationResponseFieldResult             = big.NewInt(1 << 0)
-	updateIntegrationResponseFieldCredentialsCreated = big.NewInt(1 << 1)
-	updateIntegrationResponseFieldMessages           = big.NewInt(1 << 2)
+	updateIntegrationResponseFieldResult                    = big.NewInt(1 << 0)
+	updateIntegrationResponseFieldCredentialsCreated        = big.NewInt(1 << 1)
+	updateIntegrationResponseFieldOauthAppAuthorizationLink = big.NewInt(1 << 2)
+	updateIntegrationResponseFieldMessages                  = big.NewInt(1 << 3)
 )
 
 type UpdateIntegrationResponse struct {
 	Result *Integration `json:"result" url:"result"`
 	// Credentials created and attached to the integration as a result of this update. Populated only when the request added a credential to an integration that previously had none; empty otherwise.
 	CredentialsCreated []*CredentialResponse `json:"credentials_created,omitempty" url:"credentials_created,omitempty"`
+	// Link to a consent that requests the permissions the integration's updated scopes need. Present only when the update added a scope whose operation needs a permission the install lacks, this deployment can run the consent, and the caller may authorize the integration. The administrator's browser ends on the deployment's result page; to send it elsewhere, discard this link and call Authorize Integration with a `return_url`.
+	OauthAppAuthorizationLink *OAuthAppAuthorizationLink `json:"oauth_app_authorization_link,omitempty" url:"oauth_app_authorization_link,omitempty"`
 	// Warnings or issues that occurred during the update that did not prevent it from succeeding, such as a scheduled operation frequency that was automatically raised to a supported minimum.
 	Messages *IntegrationMessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
 
@@ -2075,6 +2095,13 @@ func (u *UpdateIntegrationResponse) GetCredentialsCreated() []*CredentialRespons
 		return nil
 	}
 	return u.CredentialsCreated
+}
+
+func (u *UpdateIntegrationResponse) GetOauthAppAuthorizationLink() *OAuthAppAuthorizationLink {
+	if u == nil {
+		return nil
+	}
+	return u.OauthAppAuthorizationLink
 }
 
 func (u *UpdateIntegrationResponse) GetMessages() *IntegrationMessagesResponse {
@@ -2110,6 +2137,13 @@ func (u *UpdateIntegrationResponse) SetResult(result *Integration) {
 func (u *UpdateIntegrationResponse) SetCredentialsCreated(credentialsCreated []*CredentialResponse) {
 	u.CredentialsCreated = credentialsCreated
 	u.require(updateIntegrationResponseFieldCredentialsCreated)
+}
+
+// SetOauthAppAuthorizationLink sets the OauthAppAuthorizationLink field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateIntegrationResponse) SetOauthAppAuthorizationLink(oauthAppAuthorizationLink *OAuthAppAuthorizationLink) {
+	u.OauthAppAuthorizationLink = oauthAppAuthorizationLink
+	u.require(updateIntegrationResponseFieldOauthAppAuthorizationLink)
 }
 
 // SetMessages sets the Messages field and marks it as non-optional;

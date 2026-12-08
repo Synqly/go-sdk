@@ -56,8 +56,9 @@ var (
 	integrationOAuthAppInstallFieldConsentedAt           = big.NewInt(1 << 5)
 	integrationOAuthAppInstallFieldGrantedPermissions    = big.NewInt(1 << 6)
 	integrationOAuthAppInstallFieldMissingPermissions    = big.NewInt(1 << 7)
-	integrationOAuthAppInstallFieldLastCheckedAt         = big.NewInt(1 << 8)
-	integrationOAuthAppInstallFieldUninstallInstructions = big.NewInt(1 << 9)
+	integrationOAuthAppInstallFieldUnavailableOperations = big.NewInt(1 << 8)
+	integrationOAuthAppInstallFieldLastCheckedAt         = big.NewInt(1 << 9)
+	integrationOAuthAppInstallFieldUninstallInstructions = big.NewInt(1 << 10)
 )
 
 type IntegrationOAuthAppInstall struct {
@@ -75,8 +76,10 @@ type IntegrationOAuthAppInstall struct {
 	ConsentedAt *time.Time `json:"consented_at,omitempty" url:"consented_at,omitempty"`
 	// Vendor permissions granted to the app. They are the install's, the same for every integration on it.
 	GrantedPermissions []*OAuthAppPermission `json:"granted_permissions,omitempty" url:"granted_permissions,omitempty"`
-	// Permissions this integration's provider requires that have not been granted to the app.
+	// Permissions this integration's requested scopes need that have not been granted to the app. Consenting again requests them.
 	MissingPermissions []*OAuthAppPermission `json:"missing_permissions,omitempty" url:"missing_permissions,omitempty"`
+	// Operations this integration may run that are refused because the install lacks a permission they need, with a 403 problem of type `missing-permission` whose `context.provider_details` carries `provider`, `operation` and `permissions` (each `kind:value`).
+	UnavailableOperations []OperationId `json:"unavailable_operations,omitempty" url:"unavailable_operations,omitempty"`
 	// When Synqly last confirmed the install with the vendor.
 	LastCheckedAt *time.Time `json:"last_checked_at,omitempty" url:"last_checked_at,omitempty"`
 	// How to remove the app from the vendor. Deleting the integration does not remove it. Present once the app has been installed.
@@ -143,6 +146,13 @@ func (i *IntegrationOAuthAppInstall) GetMissingPermissions() []*OAuthAppPermissi
 		return nil
 	}
 	return i.MissingPermissions
+}
+
+func (i *IntegrationOAuthAppInstall) GetUnavailableOperations() []OperationId {
+	if i == nil {
+		return nil
+	}
+	return i.UnavailableOperations
 }
 
 func (i *IntegrationOAuthAppInstall) GetLastCheckedAt() *time.Time {
@@ -227,6 +237,13 @@ func (i *IntegrationOAuthAppInstall) SetGrantedPermissions(grantedPermissions []
 func (i *IntegrationOAuthAppInstall) SetMissingPermissions(missingPermissions []*OAuthAppPermission) {
 	i.MissingPermissions = missingPermissions
 	i.require(integrationOAuthAppInstallFieldMissingPermissions)
+}
+
+// SetUnavailableOperations sets the UnavailableOperations field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationOAuthAppInstall) SetUnavailableOperations(unavailableOperations []OperationId) {
+	i.UnavailableOperations = unavailableOperations
+	i.require(integrationOAuthAppInstallFieldUnavailableOperations)
 }
 
 // SetLastCheckedAt sets the LastCheckedAt field and marks it as non-optional;
