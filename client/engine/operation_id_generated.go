@@ -115,6 +115,8 @@ const (
 	OperationIdIdentityRevokeProgrammaticCredential             OperationId = "identity_revoke_programmatic_credential"
 	OperationIdIncidentresponseQueryEscalationPolicies          OperationId = "incidentresponse_query_escalation_policies"
 	OperationIdIncidentresponseQueryEscalationPolicyUsersOnCall OperationId = "incidentresponse_query_escalation_policy_users_on_call"
+	OperationIdNetworksecurityCreateFirewallRule                OperationId = "networksecurity_create_firewall_rule"
+	OperationIdNetworksecurityDeleteFirewallRules               OperationId = "networksecurity_delete_firewall_rules"
 	OperationIdNetworksecurityQueryDnsEvents                    OperationId = "networksecurity_query_dns_events"
 	OperationIdNetworksecurityQueryDnsLogConfigurations         OperationId = "networksecurity_query_dns_log_configurations"
 	OperationIdNetworksecurityQueryFirewallRules                OperationId = "networksecurity_query_firewall_rules"
@@ -404,6 +406,10 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdIncidentresponseQueryEscalationPolicies, nil
 	case "incidentresponse_query_escalation_policy_users_on_call":
 		return OperationIdIncidentresponseQueryEscalationPolicyUsersOnCall, nil
+	case "networksecurity_create_firewall_rule":
+		return OperationIdNetworksecurityCreateFirewallRule, nil
+	case "networksecurity_delete_firewall_rules":
+		return OperationIdNetworksecurityDeleteFirewallRules, nil
 	case "networksecurity_query_dns_events":
 		return OperationIdNetworksecurityQueryDnsEvents, nil
 	case "networksecurity_query_dns_log_configurations":

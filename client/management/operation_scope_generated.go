@@ -117,6 +117,8 @@ const (
 	OperationScopeIdentityRevokeProgrammaticCredential             OperationScope = "identity_revoke_programmatic_credential"
 	OperationScopeIncidentresponseQueryEscalationPolicies          OperationScope = "incidentresponse_query_escalation_policies"
 	OperationScopeIncidentresponseQueryEscalationPolicyUsersOnCall OperationScope = "incidentresponse_query_escalation_policy_users_on_call"
+	OperationScopeNetworksecurityCreateFirewallRule                OperationScope = "networksecurity_create_firewall_rule"
+	OperationScopeNetworksecurityDeleteFirewallRules               OperationScope = "networksecurity_delete_firewall_rules"
 	OperationScopeNetworksecurityQueryDnsEvents                    OperationScope = "networksecurity_query_dns_events"
 	OperationScopeNetworksecurityQueryDnsLogConfigurations         OperationScope = "networksecurity_query_dns_log_configurations"
 	OperationScopeNetworksecurityQueryFirewallRules                OperationScope = "networksecurity_query_firewall_rules"
@@ -408,6 +410,10 @@ func NewOperationScopeFromString(s string) (OperationScope, error) {
 		return OperationScopeIncidentresponseQueryEscalationPolicies, nil
 	case "incidentresponse_query_escalation_policy_users_on_call":
 		return OperationScopeIncidentresponseQueryEscalationPolicyUsersOnCall, nil
+	case "networksecurity_create_firewall_rule":
+		return OperationScopeNetworksecurityCreateFirewallRule, nil
+	case "networksecurity_delete_firewall_rules":
+		return OperationScopeNetworksecurityDeleteFirewallRules, nil
 	case "networksecurity_query_dns_events":
 		return OperationScopeNetworksecurityQueryDnsEvents, nil
 	case "networksecurity_query_dns_log_configurations":
