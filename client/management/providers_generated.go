@@ -13543,12 +13543,15 @@ func (e *EmailSecurityDefenderForOfficeMock) String() string {
 var (
 	emailSecurityExchangeOnlineFieldCredential = big.NewInt(1 << 0)
 	emailSecurityExchangeOnlineFieldTenantId   = big.NewInt(1 << 1)
+	emailSecurityExchangeOnlineFieldUrl        = big.NewInt(1 << 2)
 )
 
 type EmailSecurityExchangeOnline struct {
 	Credential *ExchangeOnlineCredential `json:"credential" url:"credential"`
 	// Microsoft Entra tenant ID for the Exchange Online organization.
 	TenantId string `json:"tenant_id" url:"tenant_id"`
+	// Leave unset to reach Microsoft Graph.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13569,6 +13572,13 @@ func (e *EmailSecurityExchangeOnline) GetTenantId() string {
 		return ""
 	}
 	return e.TenantId
+}
+
+func (e *EmailSecurityExchangeOnline) GetUrl() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Url
 }
 
 func (e *EmailSecurityExchangeOnline) GetExtraProperties() map[string]interface{} {
@@ -13597,6 +13607,13 @@ func (e *EmailSecurityExchangeOnline) SetCredential(credential *ExchangeOnlineCr
 func (e *EmailSecurityExchangeOnline) SetTenantId(tenantId string) {
 	e.TenantId = tenantId
 	e.require(emailSecurityExchangeOnlineFieldTenantId)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityExchangeOnline) SetUrl(url *string) {
+	e.Url = url
+	e.require(emailSecurityExchangeOnlineFieldUrl)
 }
 
 func (e *EmailSecurityExchangeOnline) UnmarshalJSON(data []byte) error {
