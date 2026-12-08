@@ -48177,7 +48177,8 @@ var (
 	vulnerabilitiesDefenderEasmFieldResourceGroup  = big.NewInt(1 << 2)
 	vulnerabilitiesDefenderEasmFieldSubscriptionId = big.NewInt(1 << 3)
 	vulnerabilitiesDefenderEasmFieldTenantId       = big.NewInt(1 << 4)
-	vulnerabilitiesDefenderEasmFieldWorkspaceName  = big.NewInt(1 << 5)
+	vulnerabilitiesDefenderEasmFieldUrl            = big.NewInt(1 << 5)
+	vulnerabilitiesDefenderEasmFieldWorkspaceName  = big.NewInt(1 << 6)
 )
 
 type VulnerabilitiesDefenderEasm struct {
@@ -48190,6 +48191,8 @@ type VulnerabilitiesDefenderEasm struct {
 	SubscriptionId string `json:"subscription_id" url:"subscription_id"`
 	// Azure AD tenant ID for the Microsoft Defender EASM service principal.
 	TenantId string `json:"tenant_id" url:"tenant_id"`
+	// Base URL of the EASM data plane. Must be an https address under easm.defender.microsoft.com. When set, the region field is ignored.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 	// Name of the Microsoft Defender EASM workspace.
 	WorkspaceName string `json:"workspace_name" url:"workspace_name"`
 
@@ -48233,6 +48236,13 @@ func (v *VulnerabilitiesDefenderEasm) GetTenantId() string {
 		return ""
 	}
 	return v.TenantId
+}
+
+func (v *VulnerabilitiesDefenderEasm) GetUrl() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Url
 }
 
 func (v *VulnerabilitiesDefenderEasm) GetWorkspaceName() string {
@@ -48289,6 +48299,13 @@ func (v *VulnerabilitiesDefenderEasm) SetSubscriptionId(subscriptionId string) {
 func (v *VulnerabilitiesDefenderEasm) SetTenantId(tenantId string) {
 	v.TenantId = tenantId
 	v.require(vulnerabilitiesDefenderEasmFieldTenantId)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VulnerabilitiesDefenderEasm) SetUrl(url *string) {
+	v.Url = url
+	v.require(vulnerabilitiesDefenderEasmFieldUrl)
 }
 
 // SetWorkspaceName sets the WorkspaceName field and marks it as non-optional;
