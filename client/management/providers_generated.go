@@ -47573,6 +47573,7 @@ func (v VulnerabilitiesTaniumCloudDataset) Ptr() *VulnerabilitiesTaniumCloudData
 var (
 	vulnerabilitiesAmazonInspectorFieldCredential = big.NewInt(1 << 0)
 	vulnerabilitiesAmazonInspectorFieldRegion     = big.NewInt(1 << 1)
+	vulnerabilitiesAmazonInspectorFieldUrl        = big.NewInt(1 << 2)
 )
 
 type VulnerabilitiesAmazonInspector struct {
@@ -47580,6 +47581,8 @@ type VulnerabilitiesAmazonInspector struct {
 	Credential *AwsProviderCredential `json:"credential" url:"credential"`
 	// The [AWS region](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) to use when connecting to Amazon Inspector.
 	Region AwsRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -47600,6 +47603,13 @@ func (v *VulnerabilitiesAmazonInspector) GetRegion() AwsRegion {
 		return ""
 	}
 	return v.Region
+}
+
+func (v *VulnerabilitiesAmazonInspector) GetUrl() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Url
 }
 
 func (v *VulnerabilitiesAmazonInspector) GetExtraProperties() map[string]interface{} {
@@ -47628,6 +47638,13 @@ func (v *VulnerabilitiesAmazonInspector) SetCredential(credential *AwsProviderCr
 func (v *VulnerabilitiesAmazonInspector) SetRegion(region AwsRegion) {
 	v.Region = region
 	v.require(vulnerabilitiesAmazonInspectorFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VulnerabilitiesAmazonInspector) SetUrl(url *string) {
+	v.Url = url
+	v.require(vulnerabilitiesAmazonInspectorFieldUrl)
 }
 
 func (v *VulnerabilitiesAmazonInspector) UnmarshalJSON(data []byte) error {
