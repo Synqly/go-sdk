@@ -323,6 +323,7 @@ var (
 	createIntegrationPointRequestFieldMappings            = big.NewInt(1 << 5)
 	createIntegrationPointRequestFieldAdditionalMappings  = big.NewInt(1 << 6)
 	createIntegrationPointRequestFieldScheduledOperations = big.NewInt(1 << 7)
+	createIntegrationPointRequestFieldScopes              = big.NewInt(1 << 8)
 )
 
 type CreateIntegrationPointRequest struct {
@@ -346,6 +347,8 @@ type CreateIntegrationPointRequest struct {
 	// scheduled from that snapshot. Updating or clearing this template never
 	// changes integrations that already exist.
 	ScheduledOperations []*OperationSchedule `json:"scheduled_operations,omitempty" url:"scheduled_operations,omitempty"`
+	// Limits the operations integrations can run in each account environment. Define scopes only for environments included in `environments`. Omit this field to place no Integration Point limits on operations. When an environment has required operations, they must cover every operation used by `scheduled_operations`; compound schedules may require more than one operation.
+	Scopes *ScopeConfiguration `json:"scopes,omitempty" url:"scopes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -408,6 +411,13 @@ func (c *CreateIntegrationPointRequest) GetScheduledOperations() []*OperationSch
 		return nil
 	}
 	return c.ScheduledOperations
+}
+
+func (c *CreateIntegrationPointRequest) GetScopes() *ScopeConfiguration {
+	if c == nil {
+		return nil
+	}
+	return c.Scopes
 }
 
 func (c *CreateIntegrationPointRequest) GetExtraProperties() map[string]interface{} {
@@ -478,6 +488,13 @@ func (c *CreateIntegrationPointRequest) SetAdditionalMappings(additionalMappings
 func (c *CreateIntegrationPointRequest) SetScheduledOperations(scheduledOperations []*OperationSchedule) {
 	c.ScheduledOperations = scheduledOperations
 	c.require(createIntegrationPointRequestFieldScheduledOperations)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIntegrationPointRequest) SetScopes(scopes *ScopeConfiguration) {
+	c.Scopes = scopes
+	c.require(createIntegrationPointRequestFieldScopes)
 }
 
 func (c *CreateIntegrationPointRequest) UnmarshalJSON(data []byte) error {
@@ -604,6 +621,109 @@ func (c *CreateIntegrationPointResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+// Limits the connector operations that integrations in this environment can run. Use operation IDs in `{connector}_{operation}` format, such as `siem_post_events`. Each ID must belong to the Integration Point's connector and appear in only one list. Use `*` as the only value in a list to include every current and future operation. If `*` is required, leave `optional` empty. If both lists are empty, all operations are allowed.
+var (
+	environmentScopesFieldRequired = big.NewInt(1 << 0)
+	environmentScopesFieldOptional = big.NewInt(1 << 1)
+)
+
+type EnvironmentScopes struct {
+	// Operations every integration must include in `requested_scopes`. If you create an integration without `requested_scopes`, it receives these operations.
+	Required []OperationScope `json:"required,omitempty" url:"required,omitempty"`
+	// Additional operations an integration may include in `requested_scopes`.
+	Optional []OperationScope `json:"optional,omitempty" url:"optional,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EnvironmentScopes) GetRequired() []OperationScope {
+	if e == nil {
+		return nil
+	}
+	return e.Required
+}
+
+func (e *EnvironmentScopes) GetOptional() []OperationScope {
+	if e == nil {
+		return nil
+	}
+	return e.Optional
+}
+
+func (e *EnvironmentScopes) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EnvironmentScopes) require(field *big.Int) {
+	if e.explicitFields == nil {
+		e.explicitFields = big.NewInt(0)
+	}
+	e.explicitFields.Or(e.explicitFields, field)
+}
+
+// SetRequired sets the Required field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EnvironmentScopes) SetRequired(required []OperationScope) {
+	e.Required = required
+	e.require(environmentScopesFieldRequired)
+}
+
+// SetOptional sets the Optional field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EnvironmentScopes) SetOptional(optional []OperationScope) {
+	e.Optional = optional
+	e.require(environmentScopesFieldOptional)
+}
+
+func (e *EnvironmentScopes) UnmarshalJSON(data []byte) error {
+	type unmarshaler EnvironmentScopes
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EnvironmentScopes(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = nil
+	return nil
+}
+
+func (e *EnvironmentScopes) MarshalJSON() ([]byte, error) {
+	type embed EnvironmentScopes
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EnvironmentScopes) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
 }
 
 var (
@@ -805,6 +925,7 @@ var (
 	integrationPointFieldMappings            = big.NewInt(1 << 8)
 	integrationPointFieldAdditionalMappings  = big.NewInt(1 << 9)
 	integrationPointFieldScheduledOperations = big.NewInt(1 << 10)
+	integrationPointFieldScopes              = big.NewInt(1 << 11)
 )
 
 type IntegrationPoint struct {
@@ -833,6 +954,8 @@ type IntegrationPoint struct {
 	// scheduled from that snapshot. Updating or clearing this template never
 	// changes integrations that already exist.
 	ScheduledOperations []*OperationSchedule `json:"scheduled_operations,omitempty" url:"scheduled_operations,omitempty"`
+	// Limits the operations integrations can run in each account environment. Omit this field to place no Integration Point limits on operations. When an environment has required operations, they must cover every operation used by `scheduled_operations`; compound schedules may require more than one operation. A change preserves non-empty `requested_scopes` and assigns required operations to integrations without `requested_scopes`. The change fails if existing scopes or schedules would become invalid, or if an environment defines optional operations but no required operations while an existing integration has no `requested_scopes`. Update or delete affected integrations before narrowing the allowed operations. Clearing this field removes the Integration Point limits without changing scopes already assigned to integrations. You need access to every account to change this field.
+	Scopes *ScopeConfiguration `json:"scopes,omitempty" url:"scopes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -916,6 +1039,13 @@ func (i *IntegrationPoint) GetScheduledOperations() []*OperationSchedule {
 		return nil
 	}
 	return i.ScheduledOperations
+}
+
+func (i *IntegrationPoint) GetScopes() *ScopeConfiguration {
+	if i == nil {
+		return nil
+	}
+	return i.Scopes
 }
 
 func (i *IntegrationPoint) GetExtraProperties() map[string]interface{} {
@@ -1007,6 +1137,13 @@ func (i *IntegrationPoint) SetAdditionalMappings(additionalMappings []*Additiona
 func (i *IntegrationPoint) SetScheduledOperations(scheduledOperations []*OperationSchedule) {
 	i.ScheduledOperations = scheduledOperations
 	i.require(integrationPointFieldScheduledOperations)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationPoint) SetScopes(scopes *ScopeConfiguration) {
+	i.Scopes = scopes
+	i.require(integrationPointFieldScopes)
 }
 
 func (i *IntegrationPoint) UnmarshalJSON(data []byte) error {
@@ -1367,6 +1504,109 @@ func (p *PatchIntegrationPointResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+// Limits the operations integrations can run in each account environment. Omit an environment to place no Integration Point limit there.
+var (
+	scopeConfigurationFieldTest = big.NewInt(1 << 0)
+	scopeConfigurationFieldProd = big.NewInt(1 << 1)
+)
+
+type ScopeConfiguration struct {
+	// Limits for the test environment. Define only when `environments.test` is set.
+	Test *EnvironmentScopes `json:"test,omitempty" url:"test,omitempty"`
+	// Limits for the production environment. Define only when `environments.prod` is set.
+	Prod *EnvironmentScopes `json:"prod,omitempty" url:"prod,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *ScopeConfiguration) GetTest() *EnvironmentScopes {
+	if s == nil {
+		return nil
+	}
+	return s.Test
+}
+
+func (s *ScopeConfiguration) GetProd() *EnvironmentScopes {
+	if s == nil {
+		return nil
+	}
+	return s.Prod
+}
+
+func (s *ScopeConfiguration) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *ScopeConfiguration) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetTest sets the Test field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ScopeConfiguration) SetTest(test *EnvironmentScopes) {
+	s.Test = test
+	s.require(scopeConfigurationFieldTest)
+}
+
+// SetProd sets the Prod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ScopeConfiguration) SetProd(prod *EnvironmentScopes) {
+	s.Prod = prod
+	s.require(scopeConfigurationFieldProd)
+}
+
+func (s *ScopeConfiguration) UnmarshalJSON(data []byte) error {
+	type unmarshaler ScopeConfiguration
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = ScopeConfiguration(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *ScopeConfiguration) MarshalJSON() ([]byte, error) {
+	type embed ScopeConfiguration
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *ScopeConfiguration) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 type UpdateIntegrationPointRequest = *IntegrationPoint

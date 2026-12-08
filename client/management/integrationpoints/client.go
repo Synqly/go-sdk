@@ -87,6 +87,8 @@ func (c *Client) Create(
 }
 
 // Updates the `IntegrationPoint` object matching `{integrationPointId}`.
+// Omitting `scopes` clears the Integration Point limits; use Patch
+// Integration Point to change other fields without changing scopes.
 func (c *Client) Update(
     ctx context.Context,
     integrationPointId management.IntegrationPointId,

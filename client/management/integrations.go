@@ -608,6 +608,7 @@ var (
 	createIntegrationRequestFieldAdditionalMappings  = big.NewInt(1 << 7)
 	createIntegrationRequestFieldScheduledOperations = big.NewInt(1 << 8)
 	createIntegrationRequestFieldOauthAppReturnUrl   = big.NewInt(1 << 9)
+	createIntegrationRequestFieldRequestedScopes     = big.NewInt(1 << 10)
 )
 
 type CreateIntegrationRequest struct {
@@ -631,6 +632,8 @@ type CreateIntegrationRequest struct {
 	ScheduledOperations []*OperationSchedule `json:"scheduled_operations,omitempty" url:"scheduled_operations,omitempty"`
 	// Where the administrator's browser goes when the install that `oauth_app_authorization_link` starts finishes. See `return_url` on Authorize Integration. Only for a provider config that uses an `o_auth_code` credential.
 	OauthAppReturnUrl *string `json:"oauth_app_return_url,omitempty" url:"oauth_app_return_url,omitempty"`
+	// Operations the integration can run. If the Integration Point defines scopes for the account environment, include every required operation and choose additional operations only from `optional`. If you omit this field, the integration receives the required operations; if the environment defines only optional operations, specify at least one. Without Integration Point scopes, omission allows all connector operations. Include every operation used by `scheduled_operations`. Managing ticketing webhooks requires `ticketing_query_tickets`.
+	RequestedScopes []OperationScope `json:"requested_scopes,omitempty" url:"requested_scopes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -707,6 +710,13 @@ func (c *CreateIntegrationRequest) GetOauthAppReturnUrl() *string {
 		return nil
 	}
 	return c.OauthAppReturnUrl
+}
+
+func (c *CreateIntegrationRequest) GetRequestedScopes() []OperationScope {
+	if c == nil {
+		return nil
+	}
+	return c.RequestedScopes
 }
 
 func (c *CreateIntegrationRequest) GetExtraProperties() map[string]interface{} {
@@ -791,6 +801,13 @@ func (c *CreateIntegrationRequest) SetScheduledOperations(scheduledOperations []
 func (c *CreateIntegrationRequest) SetOauthAppReturnUrl(oauthAppReturnUrl *string) {
 	c.OauthAppReturnUrl = oauthAppReturnUrl
 	c.require(createIntegrationRequestFieldOauthAppReturnUrl)
+}
+
+// SetRequestedScopes sets the RequestedScopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIntegrationRequest) SetRequestedScopes(requestedScopes []OperationScope) {
+	c.RequestedScopes = requestedScopes
+	c.require(createIntegrationRequestFieldRequestedScopes)
 }
 
 func (c *CreateIntegrationRequest) UnmarshalJSON(data []byte) error {
@@ -1175,6 +1192,7 @@ var (
 	integrationFieldAdditionalMappings  = big.NewInt(1 << 17)
 	integrationFieldScheduledOperations = big.NewInt(1 << 18)
 	integrationFieldOauthAppInstall     = big.NewInt(1 << 19)
+	integrationFieldRequestedScopes     = big.NewInt(1 << 20)
 )
 
 type Integration struct {
@@ -1201,7 +1219,7 @@ type Integration struct {
 	ProviderFullname string `json:"provider_fullname" url:"provider_fullname"`
 	// Type of the provider for this Integration.
 	ProviderType string `json:"provider_type" url:"provider_type"`
-	// Integration Point associated with this integration. Use the expand=integration_points parameter with the List and ListAccount APIs to expand the Integration Point to the full object
+	// The Integration Point for this integration. Set `expand=integration_points` on List Integrations or List Account Integrations to include the full object. An integration cannot be detached from an Integration Point whose scopes limit its account environment, or moved from one to an Integration Point whose scopes do not.
 	IntegrationPointId *IntegrationPointId `json:"integration_point_id,omitempty" url:"integration_point_id,omitempty"`
 	// When using the expand option on the List or ListAccount APIs, the full integration_point object is included in the response
 	IntegrationPoint *IntegrationPoint `json:"integration_point,omitempty" url:"integration_point,omitempty"`
@@ -1217,6 +1235,8 @@ type Integration struct {
 	ScheduledOperations []*OperationSchedule `json:"scheduled_operations,omitempty" url:"scheduled_operations,omitempty"`
 	// The OAuth app install this integration runs with. Present only when the provider config uses an `o_auth_code` credential.
 	OauthAppInstall *IntegrationOAuthAppInstall `json:"oauth_app_install,omitempty" url:"oauth_app_install,omitempty"`
+	// Operations this integration can run. Requests to operations outside this list return 403 Forbidden. Scheduled operations outside the list are rejected when saved and skipped if the list narrows later. An empty list on the integration allows all connector operations. Integration Point changes do not automatically add operations to a non-empty list. If an update changes `requested_scopes` or `integration_point_id`, the requested operations must satisfy the Integration Point's current scopes. Otherwise, omitting both fields keeps the current scopes.
+	RequestedScopes []OperationScope `json:"requested_scopes,omitempty" url:"requested_scopes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1363,6 +1383,13 @@ func (i *Integration) GetOauthAppInstall() *IntegrationOAuthAppInstall {
 		return nil
 	}
 	return i.OauthAppInstall
+}
+
+func (i *Integration) GetRequestedScopes() []OperationScope {
+	if i == nil {
+		return nil
+	}
+	return i.RequestedScopes
 }
 
 func (i *Integration) GetExtraProperties() map[string]interface{} {
@@ -1517,6 +1544,13 @@ func (i *Integration) SetScheduledOperations(scheduledOperations []*OperationSch
 func (i *Integration) SetOauthAppInstall(oauthAppInstall *IntegrationOAuthAppInstall) {
 	i.OauthAppInstall = oauthAppInstall
 	i.require(integrationFieldOauthAppInstall)
+}
+
+// SetRequestedScopes sets the RequestedScopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Integration) SetRequestedScopes(requestedScopes []OperationScope) {
+	i.RequestedScopes = requestedScopes
+	i.require(integrationFieldRequestedScopes)
 }
 
 func (i *Integration) UnmarshalJSON(data []byte) error {
