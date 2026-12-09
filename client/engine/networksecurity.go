@@ -6,11 +6,48 @@ import (
 	json "encoding/json"
 	fmt "fmt"
 	internal "github.com/synqly/go-sdk/v2/client/engine/internal"
+	v180 "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180"
 	cloudresourcesinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/cloudresourcesinventoryinfo"
 	dnsactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/dnsactivity"
 	networkactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/networkactivity"
 	big "math/big"
 )
+
+var (
+	deleteFirewallRulesRequestFieldMeta = big.NewInt(1 << 0)
+	deleteFirewallRulesRequestFieldIds  = big.NewInt(1 << 1)
+)
+
+type DeleteFirewallRulesRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// The `firewall_rule.uid` of each rule to delete, from Create Firewall Rule or Query Firewall Rules. Repeat the parameter or send a comma-separated list.
+	Ids []string `json:"-" url:"ids"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (d *DeleteFirewallRulesRequest) require(field *big.Int) {
+	if d.explicitFields == nil {
+		d.explicitFields = big.NewInt(0)
+	}
+	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteFirewallRulesRequest) SetMeta(meta []*string) {
+	d.Meta = meta
+	d.require(deleteFirewallRulesRequestFieldMeta)
+}
+
+// SetIds sets the Ids field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteFirewallRulesRequest) SetIds(ids []string) {
+	d.Ids = ids
+	d.require(deleteFirewallRulesRequestFieldIds)
+}
 
 var (
 	queryDnsEventsRequestFieldMeta           = big.NewInt(1 << 0)
@@ -342,14 +379,814 @@ func (q *QueryTrafficLogConfigurationsRequest) SetIncludeRawData(includeRawData 
 	q.require(queryTrafficLogConfigurationsRequestFieldIncludeRawData)
 }
 
+// A single firewall rule to add to a network or firewall policy. `direction` uses the same values as `firewall_rule.direction` in Query Firewall Rules results and decides which address ranges are required. Unknown fields are rejected with a 400 error.
+type CreateFirewallRuleRequest struct {
+	Direction string
+	// A rule matching traffic that arrives at the network or resources the rule protects.
+	Inbound *InboundFirewallRule
+	// A rule matching traffic that leaves the network or resources the rule protects.
+	Outbound *OutboundFirewallRule
+
+	rawJSON json.RawMessage
+}
+
+func (c *CreateFirewallRuleRequest) GetDirection() string {
+	if c == nil {
+		return ""
+	}
+	return c.Direction
+}
+
+func (c *CreateFirewallRuleRequest) GetInbound() *InboundFirewallRule {
+	if c == nil {
+		return nil
+	}
+	return c.Inbound
+}
+
+func (c *CreateFirewallRuleRequest) GetOutbound() *OutboundFirewallRule {
+	if c == nil {
+		return nil
+	}
+	return c.Outbound
+}
+
+func (c *CreateFirewallRuleRequest) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Direction string `json:"direction"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	c.Direction = unmarshaler.Direction
+	if unmarshaler.Direction == "" {
+		return fmt.Errorf("%T did not include discriminant direction", c)
+	}
+	switch unmarshaler.Direction {
+	case "Inbound":
+		value := new(InboundFirewallRule)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.Inbound = value
+	case "Outbound":
+		value := new(OutboundFirewallRule)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.Outbound = value
+	}
+	c.rawJSON = nil
+	return nil
+}
+
+func (c CreateFirewallRuleRequest) MarshalJSON() ([]byte, error) {
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if c.Inbound != nil {
+		return internal.MarshalJSONWithExtraProperty(c.Inbound, "direction", "Inbound")
+	}
+	if c.Outbound != nil {
+		return internal.MarshalJSONWithExtraProperty(c.Outbound, "direction", "Outbound")
+	}
+	if len(c.rawJSON) > 0 {
+		return c.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+type CreateFirewallRuleRequestVisitor interface {
+	VisitInbound(*InboundFirewallRule) error
+	VisitOutbound(*OutboundFirewallRule) error
+}
+
+func (c *CreateFirewallRuleRequest) Accept(visitor CreateFirewallRuleRequestVisitor) error {
+	if c.Inbound != nil {
+		return visitor.VisitInbound(c.Inbound)
+	}
+	if c.Outbound != nil {
+		return visitor.VisitOutbound(c.Outbound)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+func (c *CreateFirewallRuleRequest) validate() error {
+	if c == nil {
+		return fmt.Errorf("type %T is nil", c)
+	}
+	var fields []string
+	if c.Inbound != nil {
+		fields = append(fields, "Inbound")
+	}
+	if c.Outbound != nil {
+		fields = append(fields, "Outbound")
+	}
+	if len(fields) == 0 {
+		if c.Direction != "" {
+			if len(c.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", c, c.Direction)
+		}
+		return fmt.Errorf("type %T is empty", c)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", c, fields)
+	}
+	if c.Direction != "" {
+		field := fields[0]
+		if c.Direction != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				c,
+				c.Direction,
+				c,
+			)
+		}
+	}
+	return nil
+}
+
+var (
+	createFirewallRuleResponseFieldMessages = big.NewInt(1 << 0)
+	createFirewallRuleResponseFieldMeta     = big.NewInt(1 << 1)
+	createFirewallRuleResponseFieldResult   = big.NewInt(1 << 2)
+)
+
+type CreateFirewallRuleResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// The firewall rules created. A provider that cannot hold the whole request in one rule creates several. Deleting every uid listed removes them all.
+	Result []FirewallRuleRecord `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateFirewallRuleResponse) GetMessages() *MessagesResponse {
+	if c == nil {
+		return nil
+	}
+	return c.Messages
+}
+
+func (c *CreateFirewallRuleResponse) GetMeta() *MetaResponse {
+	if c == nil {
+		return nil
+	}
+	return c.Meta
+}
+
+func (c *CreateFirewallRuleResponse) GetResult() []FirewallRuleRecord {
+	if c == nil {
+		return nil
+	}
+	return c.Result
+}
+
+func (c *CreateFirewallRuleResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateFirewallRuleResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFirewallRuleResponse) SetMessages(messages *MessagesResponse) {
+	c.Messages = messages
+	c.require(createFirewallRuleResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFirewallRuleResponse) SetMeta(meta *MetaResponse) {
+	c.Meta = meta
+	c.require(createFirewallRuleResponseFieldMeta)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFirewallRuleResponse) SetResult(result []FirewallRuleRecord) {
+	c.Result = result
+	c.require(createFirewallRuleResponseFieldResult)
+}
+
+func (c *CreateFirewallRuleResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateFirewallRuleResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateFirewallRuleResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = nil
+	return nil
+}
+
+func (c *CreateFirewallRuleResponse) MarshalJSON() ([]byte, error) {
+	type embed CreateFirewallRuleResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateFirewallRuleResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 // Normalized DNS event.
 type DnsEvent = *dnsactivity.DnsActivity
 
 // DNS log configuration discovered for the integration.
 type DnsLogConfiguration = *cloudresourcesinventoryinfo.CloudResourcesInventoryInfo
 
+var (
+	deleteFirewallRulesResponseFieldMessages = big.NewInt(1 << 0)
+	deleteFirewallRulesResponseFieldMeta     = big.NewInt(1 << 1)
+	deleteFirewallRulesResponseFieldResult   = big.NewInt(1 << 2)
+)
+
+type DeleteFirewallRulesResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// The uids of the firewall rules deleted by this call.
+	Result []string `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DeleteFirewallRulesResponse) GetMessages() *MessagesResponse {
+	if d == nil {
+		return nil
+	}
+	return d.Messages
+}
+
+func (d *DeleteFirewallRulesResponse) GetMeta() *MetaResponse {
+	if d == nil {
+		return nil
+	}
+	return d.Meta
+}
+
+func (d *DeleteFirewallRulesResponse) GetResult() []string {
+	if d == nil {
+		return nil
+	}
+	return d.Result
+}
+
+func (d *DeleteFirewallRulesResponse) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DeleteFirewallRulesResponse) require(field *big.Int) {
+	if d.explicitFields == nil {
+		d.explicitFields = big.NewInt(0)
+	}
+	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteFirewallRulesResponse) SetMessages(messages *MessagesResponse) {
+	d.Messages = messages
+	d.require(deleteFirewallRulesResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteFirewallRulesResponse) SetMeta(meta *MetaResponse) {
+	d.Meta = meta
+	d.require(deleteFirewallRulesResponseFieldMeta)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteFirewallRulesResponse) SetResult(result []string) {
+	d.Result = result
+	d.require(deleteFirewallRulesResponseFieldResult)
+}
+
+func (d *DeleteFirewallRulesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler DeleteFirewallRulesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DeleteFirewallRulesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = nil
+	return nil
+}
+
+func (d *DeleteFirewallRulesResponse) MarshalJSON() ([]byte, error) {
+	type embed DeleteFirewallRulesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DeleteFirewallRulesResponse) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
+}
+
+// What a firewall rule does with the traffic it matches. Uses the same values as `firewall_rule.action` in Query Firewall Rules results.
+type FirewallRuleAction string
+
+const (
+	FirewallRuleActionAllowed FirewallRuleAction = "Allowed"
+	FirewallRuleActionDenied  FirewallRuleAction = "Denied"
+)
+
+func NewFirewallRuleActionFromString(s string) (FirewallRuleAction, error) {
+	switch s {
+	case "Allowed":
+		return FirewallRuleActionAllowed, nil
+	case "Denied":
+		return FirewallRuleActionDenied, nil
+	}
+	var t FirewallRuleAction
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (f FirewallRuleAction) Ptr() *FirewallRuleAction {
+	return &f
+}
+
 // Firewall rule discovered for the integration.
 type FirewallRuleRecord = *cloudresourcesinventoryinfo.CloudResourcesInventoryInfo
+
+// An inbound firewall rule to create.
+var (
+	inboundFirewallRuleFieldTargetUid          = big.NewInt(1 << 0)
+	inboundFirewallRuleFieldName               = big.NewInt(1 << 1)
+	inboundFirewallRuleFieldDesc               = big.NewInt(1 << 2)
+	inboundFirewallRuleFieldAction             = big.NewInt(1 << 3)
+	inboundFirewallRuleFieldSrcIpRanges        = big.NewInt(1 << 4)
+	inboundFirewallRuleFieldDstIpRanges        = big.NewInt(1 << 5)
+	inboundFirewallRuleFieldProtocolPorts      = big.NewInt(1 << 6)
+	inboundFirewallRuleFieldEvaluationPriority = big.NewInt(1 << 7)
+)
+
+type InboundFirewallRule struct {
+	// The network or firewall policy to add the rule to, as Query Firewall Rules returns it: `policy.uid`, or `firewall_rule.vpc_uid` for rules without a policy. Accepted target kinds depend on the provider.
+	TargetUid string `json:"target_uid" url:"target_uid"`
+	// The rule name. Each provider has its own rules for which names it accepts and how widely a name must be unique.
+	Name string `json:"name" url:"name"`
+	// A description of the rule. Each provider limits its length.
+	Desc *string `json:"desc,omitempty" url:"desc,omitempty"`
+	// Whether the rule allows or denies the traffic it matches.
+	Action FirewallRuleAction `json:"action" url:"action"`
+	// Source IP addresses or CIDR ranges the rule matches. Send `0.0.0.0/0` or `::/0` to match every source.
+	SrcIpRanges []v180.Subnet `json:"src_ip_ranges" url:"src_ip_ranges"`
+	// Destination IP addresses or CIDR ranges within the target. When absent, the rule matches every destination in the target. An empty list is rejected, as are destinations sent to a provider whose rules cannot name them.
+	DstIpRanges []v180.Subnet `json:"dst_ip_ranges,omitempty" url:"dst_ip_ranges,omitempty"`
+	// Protocols the rule matches, each with its destination ports. Name protocols by lowercase IANA keyword, such as `tcp`, `udp`, `icmp` or `all`. A conflicting `protocol_num` is rejected. Ports apply only to `tcp`, `udp` and `sctp`, as `443` or `8000-8080`; without `port_ranges`, the rule matches every port of the protocol. When absent, the rule matches every protocol and port. An empty list, or an empty `port_ranges`, is rejected.
+	ProtocolPorts []*v180.FirewallRuleProtocol `json:"protocol_ports,omitempty" url:"protocol_ports,omitempty"`
+	// Where the rule sits in the evaluation order, lower values first. When absent, the provider places the rule. Targets without a default placement require it, and providers whose rules have no order reject it.
+	EvaluationPriority *int `json:"evaluation_priority,omitempty" url:"evaluation_priority,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *InboundFirewallRule) GetTargetUid() string {
+	if i == nil {
+		return ""
+	}
+	return i.TargetUid
+}
+
+func (i *InboundFirewallRule) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *InboundFirewallRule) GetDesc() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Desc
+}
+
+func (i *InboundFirewallRule) GetAction() FirewallRuleAction {
+	if i == nil {
+		return ""
+	}
+	return i.Action
+}
+
+func (i *InboundFirewallRule) GetSrcIpRanges() []v180.Subnet {
+	if i == nil {
+		return nil
+	}
+	return i.SrcIpRanges
+}
+
+func (i *InboundFirewallRule) GetDstIpRanges() []v180.Subnet {
+	if i == nil {
+		return nil
+	}
+	return i.DstIpRanges
+}
+
+func (i *InboundFirewallRule) GetProtocolPorts() []*v180.FirewallRuleProtocol {
+	if i == nil {
+		return nil
+	}
+	return i.ProtocolPorts
+}
+
+func (i *InboundFirewallRule) GetEvaluationPriority() *int {
+	if i == nil {
+		return nil
+	}
+	return i.EvaluationPriority
+}
+
+func (i *InboundFirewallRule) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *InboundFirewallRule) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetTargetUid sets the TargetUid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetTargetUid(targetUid string) {
+	i.TargetUid = targetUid
+	i.require(inboundFirewallRuleFieldTargetUid)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetName(name string) {
+	i.Name = name
+	i.require(inboundFirewallRuleFieldName)
+}
+
+// SetDesc sets the Desc field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetDesc(desc *string) {
+	i.Desc = desc
+	i.require(inboundFirewallRuleFieldDesc)
+}
+
+// SetAction sets the Action field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetAction(action FirewallRuleAction) {
+	i.Action = action
+	i.require(inboundFirewallRuleFieldAction)
+}
+
+// SetSrcIpRanges sets the SrcIpRanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetSrcIpRanges(srcIpRanges []v180.Subnet) {
+	i.SrcIpRanges = srcIpRanges
+	i.require(inboundFirewallRuleFieldSrcIpRanges)
+}
+
+// SetDstIpRanges sets the DstIpRanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetDstIpRanges(dstIpRanges []v180.Subnet) {
+	i.DstIpRanges = dstIpRanges
+	i.require(inboundFirewallRuleFieldDstIpRanges)
+}
+
+// SetProtocolPorts sets the ProtocolPorts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetProtocolPorts(protocolPorts []*v180.FirewallRuleProtocol) {
+	i.ProtocolPorts = protocolPorts
+	i.require(inboundFirewallRuleFieldProtocolPorts)
+}
+
+// SetEvaluationPriority sets the EvaluationPriority field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboundFirewallRule) SetEvaluationPriority(evaluationPriority *int) {
+	i.EvaluationPriority = evaluationPriority
+	i.require(inboundFirewallRuleFieldEvaluationPriority)
+}
+
+func (i *InboundFirewallRule) UnmarshalJSON(data []byte) error {
+	type unmarshaler InboundFirewallRule
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = InboundFirewallRule(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = nil
+	return nil
+}
+
+func (i *InboundFirewallRule) MarshalJSON() ([]byte, error) {
+	type embed InboundFirewallRule
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *InboundFirewallRule) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+// An outbound firewall rule to create.
+var (
+	outboundFirewallRuleFieldTargetUid          = big.NewInt(1 << 0)
+	outboundFirewallRuleFieldName               = big.NewInt(1 << 1)
+	outboundFirewallRuleFieldDesc               = big.NewInt(1 << 2)
+	outboundFirewallRuleFieldAction             = big.NewInt(1 << 3)
+	outboundFirewallRuleFieldDstIpRanges        = big.NewInt(1 << 4)
+	outboundFirewallRuleFieldSrcIpRanges        = big.NewInt(1 << 5)
+	outboundFirewallRuleFieldProtocolPorts      = big.NewInt(1 << 6)
+	outboundFirewallRuleFieldEvaluationPriority = big.NewInt(1 << 7)
+)
+
+type OutboundFirewallRule struct {
+	// The network or firewall policy to add the rule to, as Query Firewall Rules returns it: `policy.uid`, or `firewall_rule.vpc_uid` for rules without a policy. Accepted target kinds depend on the provider.
+	TargetUid string `json:"target_uid" url:"target_uid"`
+	// The rule name. Each provider has its own rules for which names it accepts and how widely a name must be unique.
+	Name string `json:"name" url:"name"`
+	// A description of the rule. Each provider limits its length.
+	Desc *string `json:"desc,omitempty" url:"desc,omitempty"`
+	// Whether the rule allows or denies the traffic it matches.
+	Action FirewallRuleAction `json:"action" url:"action"`
+	// Destination IP addresses or CIDR ranges the rule matches. Send `0.0.0.0/0` or `::/0` to match every destination.
+	DstIpRanges []v180.Subnet `json:"dst_ip_ranges" url:"dst_ip_ranges"`
+	// Source IP addresses or CIDR ranges within the target. When absent, the rule matches every source in the target. An empty list is rejected, as are sources sent to a provider whose rules cannot name them.
+	SrcIpRanges []v180.Subnet `json:"src_ip_ranges,omitempty" url:"src_ip_ranges,omitempty"`
+	// Protocols the rule matches, each with its destination ports. Name protocols by lowercase IANA keyword, such as `tcp`, `udp`, `icmp` or `all`. A conflicting `protocol_num` is rejected. Ports apply only to `tcp`, `udp` and `sctp`, as `443` or `8000-8080`; without `port_ranges`, the rule matches every port of the protocol. When absent, the rule matches every protocol and port. An empty list, or an empty `port_ranges`, is rejected.
+	ProtocolPorts []*v180.FirewallRuleProtocol `json:"protocol_ports,omitempty" url:"protocol_ports,omitempty"`
+	// Where the rule sits in the evaluation order, lower values first. When absent, the provider places the rule. Targets without a default placement require it, and providers whose rules have no order reject it.
+	EvaluationPriority *int `json:"evaluation_priority,omitempty" url:"evaluation_priority,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OutboundFirewallRule) GetTargetUid() string {
+	if o == nil {
+		return ""
+	}
+	return o.TargetUid
+}
+
+func (o *OutboundFirewallRule) GetName() string {
+	if o == nil {
+		return ""
+	}
+	return o.Name
+}
+
+func (o *OutboundFirewallRule) GetDesc() *string {
+	if o == nil {
+		return nil
+	}
+	return o.Desc
+}
+
+func (o *OutboundFirewallRule) GetAction() FirewallRuleAction {
+	if o == nil {
+		return ""
+	}
+	return o.Action
+}
+
+func (o *OutboundFirewallRule) GetDstIpRanges() []v180.Subnet {
+	if o == nil {
+		return nil
+	}
+	return o.DstIpRanges
+}
+
+func (o *OutboundFirewallRule) GetSrcIpRanges() []v180.Subnet {
+	if o == nil {
+		return nil
+	}
+	return o.SrcIpRanges
+}
+
+func (o *OutboundFirewallRule) GetProtocolPorts() []*v180.FirewallRuleProtocol {
+	if o == nil {
+		return nil
+	}
+	return o.ProtocolPorts
+}
+
+func (o *OutboundFirewallRule) GetEvaluationPriority() *int {
+	if o == nil {
+		return nil
+	}
+	return o.EvaluationPriority
+}
+
+func (o *OutboundFirewallRule) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OutboundFirewallRule) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetTargetUid sets the TargetUid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetTargetUid(targetUid string) {
+	o.TargetUid = targetUid
+	o.require(outboundFirewallRuleFieldTargetUid)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetName(name string) {
+	o.Name = name
+	o.require(outboundFirewallRuleFieldName)
+}
+
+// SetDesc sets the Desc field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetDesc(desc *string) {
+	o.Desc = desc
+	o.require(outboundFirewallRuleFieldDesc)
+}
+
+// SetAction sets the Action field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetAction(action FirewallRuleAction) {
+	o.Action = action
+	o.require(outboundFirewallRuleFieldAction)
+}
+
+// SetDstIpRanges sets the DstIpRanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetDstIpRanges(dstIpRanges []v180.Subnet) {
+	o.DstIpRanges = dstIpRanges
+	o.require(outboundFirewallRuleFieldDstIpRanges)
+}
+
+// SetSrcIpRanges sets the SrcIpRanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetSrcIpRanges(srcIpRanges []v180.Subnet) {
+	o.SrcIpRanges = srcIpRanges
+	o.require(outboundFirewallRuleFieldSrcIpRanges)
+}
+
+// SetProtocolPorts sets the ProtocolPorts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetProtocolPorts(protocolPorts []*v180.FirewallRuleProtocol) {
+	o.ProtocolPorts = protocolPorts
+	o.require(outboundFirewallRuleFieldProtocolPorts)
+}
+
+// SetEvaluationPriority sets the EvaluationPriority field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OutboundFirewallRule) SetEvaluationPriority(evaluationPriority *int) {
+	o.EvaluationPriority = evaluationPriority
+	o.require(outboundFirewallRuleFieldEvaluationPriority)
+}
+
+func (o *OutboundFirewallRule) UnmarshalJSON(data []byte) error {
+	type unmarshaler OutboundFirewallRule
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OutboundFirewallRule(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = nil
+	return nil
+}
+
+func (o *OutboundFirewallRule) MarshalJSON() ([]byte, error) {
+	type embed OutboundFirewallRule
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OutboundFirewallRule) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
 
 var (
 	queryDnsEventsResponseFieldMessages = big.NewInt(1 << 0)

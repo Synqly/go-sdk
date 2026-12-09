@@ -106,13 +106,53 @@ func (c *Client) QueryDnsEvents(
 }
 
 // Returns the firewall rules that control traffic within the integration's scope. Built-in default rules that the provider's API does not
-// report are not included. A rule that applies to several networks is returned once per network
+// report are not included. A rule that applies to several networks is returned once per network,
+// and a rule that applies to none, such as one in a policy attached to nothing, once without one.
 func (c *Client) QueryFirewallRules(
     ctx context.Context,
     request *engine.QueryFirewallRulesRequest,
     opts ...option.RequestOption,
 ) (*engine.QueryFirewallRulesResponse, error){
     response, err := c.WithRawResponse.QueryFirewallRules(
+        ctx,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
+// Adds a single rule that allows or denies traffic to the network or firewall policy
+// named by `target_uid`, and returns the rules created as Query Firewall Rules would.
+func (c *Client) CreateFirewallRule(
+    ctx context.Context,
+    request *engine.CreateFirewallRuleRequest,
+    opts ...option.RequestOption,
+) (*engine.CreateFirewallRuleResponse, error){
+    response, err := c.WithRawResponse.CreateFirewallRule(
+        ctx,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
+// Deletes the firewall rules identified by `ids` and returns the uids deleted. An id the
+// provider cannot delete as a rule uid is rejected with a 400 error before anything is
+// deleted. An id naming no existing rule is not an error: it is left out of the result and
+// reported in `messages`. If the provider fails
+// part-way, earlier deletions stand, so query the firewall rules to confirm what remains.
+func (c *Client) DeleteFirewallRules(
+    ctx context.Context,
+    request *engine.DeleteFirewallRulesRequest,
+    opts ...option.RequestOption,
+) (*engine.DeleteFirewallRulesResponse, error){
+    response, err := c.WithRawResponse.DeleteFirewallRules(
         ctx,
         request,
         opts...,

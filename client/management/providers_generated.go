@@ -23354,7 +23354,7 @@ type NetworkSecurityGoogle struct {
 	DnsLogConfigurationIds []string `json:"dns_log_configuration_ids,omitempty" url:"dns_log_configuration_ids,omitempty"`
 	// Projects or log buckets to read VPC flow and DNS logs from. Each entry is a Log Router sink destination, a project, or a log bucket view.
 	LogResourceNames []string `json:"log_resource_names,omitempty" url:"log_resource_names,omitempty"`
-	// The ID of the Google Cloud project to read from.
+	// The ID of the Google Cloud project to read from and manage firewall rules in.
 	ProjectId string `json:"project_id" url:"project_id"`
 	// Optional list of VPC flow logs to read from. Leave empty to include all flow log configurations in the project.
 	TrafficLogConfigurationIds []string `json:"traffic_log_configuration_ids,omitempty" url:"traffic_log_configuration_ids,omitempty"`
