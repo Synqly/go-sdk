@@ -21100,21 +21100,25 @@ var (
 	firewallRuleFieldDirection          = big.NewInt(1 << 5)
 	firewallRuleFieldDirectionId        = big.NewInt(1 << 6)
 	firewallRuleFieldDstIpRanges        = big.NewInt(1 << 7)
-	firewallRuleFieldDuration           = big.NewInt(1 << 8)
-	firewallRuleFieldEvaluationPriority = big.NewInt(1 << 9)
-	firewallRuleFieldIsDisabled         = big.NewInt(1 << 10)
-	firewallRuleFieldIsLoggingEnabled   = big.NewInt(1 << 11)
-	firewallRuleFieldMatchDetails       = big.NewInt(1 << 12)
-	firewallRuleFieldMatchLocation      = big.NewInt(1 << 13)
-	firewallRuleFieldName               = big.NewInt(1 << 14)
-	firewallRuleFieldProtocolPorts      = big.NewInt(1 << 15)
-	firewallRuleFieldRateLimit          = big.NewInt(1 << 16)
-	firewallRuleFieldSensitivity        = big.NewInt(1 << 17)
-	firewallRuleFieldSrcIpRanges        = big.NewInt(1 << 18)
-	firewallRuleFieldType               = big.NewInt(1 << 19)
-	firewallRuleFieldUid                = big.NewInt(1 << 20)
-	firewallRuleFieldVersion            = big.NewInt(1 << 21)
-	firewallRuleFieldVpcUid             = big.NewInt(1 << 22)
+	firewallRuleFieldDstZones           = big.NewInt(1 << 8)
+	firewallRuleFieldDuration           = big.NewInt(1 << 9)
+	firewallRuleFieldEvaluationPriority = big.NewInt(1 << 10)
+	firewallRuleFieldInspectionPolicies = big.NewInt(1 << 11)
+	firewallRuleFieldIsDisabled         = big.NewInt(1 << 12)
+	firewallRuleFieldIsLoggingEnabled   = big.NewInt(1 << 13)
+	firewallRuleFieldMatchDetails       = big.NewInt(1 << 14)
+	firewallRuleFieldMatchLocation      = big.NewInt(1 << 15)
+	firewallRuleFieldName               = big.NewInt(1 << 16)
+	firewallRuleFieldNotes              = big.NewInt(1 << 17)
+	firewallRuleFieldProtocolPorts      = big.NewInt(1 << 18)
+	firewallRuleFieldRateLimit          = big.NewInt(1 << 19)
+	firewallRuleFieldSensitivity        = big.NewInt(1 << 20)
+	firewallRuleFieldSrcIpRanges        = big.NewInt(1 << 21)
+	firewallRuleFieldSrcZones           = big.NewInt(1 << 22)
+	firewallRuleFieldType               = big.NewInt(1 << 23)
+	firewallRuleFieldUid                = big.NewInt(1 << 24)
+	firewallRuleFieldVersion            = big.NewInt(1 << 25)
+	firewallRuleFieldVpcUid             = big.NewInt(1 << 26)
 )
 
 type FirewallRule struct {
@@ -21134,10 +21138,14 @@ type FirewallRule struct {
 	DirectionId *FirewallRuleDirectionId `json:"direction_id,omitempty" url:"direction_id,omitempty"`
 	// The destination IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its destination by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	DstIpRanges []Subnet `json:"dst_ip_ranges,omitempty" url:"dst_ip_ranges,omitempty"`
+	// The names of the network zones a rule matches traffic leaving through. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
+	DstZones []string `json:"dst_zones,omitempty" url:"dst_zones,omitempty"`
 	// The rule response time duration, usually used for challenge completion time.
 	Duration *int `json:"duration,omitempty" url:"duration,omitempty"`
 	// The rule's priority within the policy or rule set it belongs to; lower values are evaluated first.
 	EvaluationPriority *int `json:"evaluation_priority,omitempty" url:"evaluation_priority,omitempty"`
+	// The policies that inspect the traffic the rule allows, such as an intrusion or file policy.
+	InspectionPolicies []*Policy `json:"inspection_policies,omitempty" url:"inspection_policies,omitempty"`
 	// Indicates whether the rule is disabled and so not applied.
 	IsDisabled *bool `json:"is_disabled,omitempty" url:"is_disabled,omitempty"`
 	// Indicates whether traffic the rule matches is logged.
@@ -21148,6 +21156,8 @@ type FirewallRule struct {
 	MatchLocation *string `json:"match_location,omitempty" url:"match_location,omitempty"`
 	// The name of the rule that generated the event.
 	Name *string `json:"name,omitempty" url:"name,omitempty"`
+	// The comments users have left on the rule, oldest first. They are text a person wrote, not part of what the rule matches or does.
+	Notes []*Annotation `json:"notes,omitempty" url:"notes,omitempty"`
 	// The protocols, and for each its ports, that a rule matches.
 	ProtocolPorts []*FirewallRuleProtocol `json:"protocol_ports,omitempty" url:"protocol_ports,omitempty"`
 	// The rate limit for a rate-based rule.
@@ -21156,6 +21166,8 @@ type FirewallRule struct {
 	Sensitivity *string `json:"sensitivity,omitempty" url:"sensitivity,omitempty"`
 	// The source IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its source by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	SrcIpRanges []Subnet `json:"src_ip_ranges,omitempty" url:"src_ip_ranges,omitempty"`
+	// The names of the network zones a rule matches traffic arriving from. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
+	SrcZones []string `json:"src_zones,omitempty" url:"src_zones,omitempty"`
 	// The rule type.
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
 	// The unique identifier of the rule that generated the event.
@@ -21228,6 +21240,13 @@ func (f *FirewallRule) GetDstIpRanges() []Subnet {
 	return f.DstIpRanges
 }
 
+func (f *FirewallRule) GetDstZones() []string {
+	if f == nil {
+		return nil
+	}
+	return f.DstZones
+}
+
 func (f *FirewallRule) GetDuration() *int {
 	if f == nil {
 		return nil
@@ -21240,6 +21259,13 @@ func (f *FirewallRule) GetEvaluationPriority() *int {
 		return nil
 	}
 	return f.EvaluationPriority
+}
+
+func (f *FirewallRule) GetInspectionPolicies() []*Policy {
+	if f == nil {
+		return nil
+	}
+	return f.InspectionPolicies
 }
 
 func (f *FirewallRule) GetIsDisabled() *bool {
@@ -21277,6 +21303,13 @@ func (f *FirewallRule) GetName() *string {
 	return f.Name
 }
 
+func (f *FirewallRule) GetNotes() []*Annotation {
+	if f == nil {
+		return nil
+	}
+	return f.Notes
+}
+
 func (f *FirewallRule) GetProtocolPorts() []*FirewallRuleProtocol {
 	if f == nil {
 		return nil
@@ -21303,6 +21336,13 @@ func (f *FirewallRule) GetSrcIpRanges() []Subnet {
 		return nil
 	}
 	return f.SrcIpRanges
+}
+
+func (f *FirewallRule) GetSrcZones() []string {
+	if f == nil {
+		return nil
+	}
+	return f.SrcZones
 }
 
 func (f *FirewallRule) GetType() *string {
@@ -21403,6 +21443,13 @@ func (f *FirewallRule) SetDstIpRanges(dstIpRanges []Subnet) {
 	f.require(firewallRuleFieldDstIpRanges)
 }
 
+// SetDstZones sets the DstZones field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetDstZones(dstZones []string) {
+	f.DstZones = dstZones
+	f.require(firewallRuleFieldDstZones)
+}
+
 // SetDuration sets the Duration field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FirewallRule) SetDuration(duration *int) {
@@ -21415,6 +21462,13 @@ func (f *FirewallRule) SetDuration(duration *int) {
 func (f *FirewallRule) SetEvaluationPriority(evaluationPriority *int) {
 	f.EvaluationPriority = evaluationPriority
 	f.require(firewallRuleFieldEvaluationPriority)
+}
+
+// SetInspectionPolicies sets the InspectionPolicies field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetInspectionPolicies(inspectionPolicies []*Policy) {
+	f.InspectionPolicies = inspectionPolicies
+	f.require(firewallRuleFieldInspectionPolicies)
 }
 
 // SetIsDisabled sets the IsDisabled field and marks it as non-optional;
@@ -21452,6 +21506,13 @@ func (f *FirewallRule) SetName(name *string) {
 	f.require(firewallRuleFieldName)
 }
 
+// SetNotes sets the Notes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetNotes(notes []*Annotation) {
+	f.Notes = notes
+	f.require(firewallRuleFieldNotes)
+}
+
 // SetProtocolPorts sets the ProtocolPorts field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FirewallRule) SetProtocolPorts(protocolPorts []*FirewallRuleProtocol) {
@@ -21478,6 +21539,13 @@ func (f *FirewallRule) SetSensitivity(sensitivity *string) {
 func (f *FirewallRule) SetSrcIpRanges(srcIpRanges []Subnet) {
 	f.SrcIpRanges = srcIpRanges
 	f.require(firewallRuleFieldSrcIpRanges)
+}
+
+// SetSrcZones sets the SrcZones field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetSrcZones(srcZones []string) {
+	f.SrcZones = srcZones
+	f.require(firewallRuleFieldSrcZones)
 }
 
 // SetType sets the Type field and marks it as non-optional;
