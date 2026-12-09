@@ -11733,12 +11733,15 @@ func (e *EdrDefender) String() string {
 var (
 	edrEsetConnectFieldCredential = big.NewInt(1 << 0)
 	edrEsetConnectFieldRegion     = big.NewInt(1 << 1)
+	edrEsetConnectFieldUrl        = big.NewInt(1 << 2)
 )
 
 type EdrEsetConnect struct {
 	Credential *EsetCredential `json:"credential" url:"credential"`
 	// Region to use when connecting to the ESET Connect API.
 	Region ApiRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. When set, the region field is ignored.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -11759,6 +11762,13 @@ func (e *EdrEsetConnect) GetRegion() ApiRegion {
 		return ""
 	}
 	return e.Region
+}
+
+func (e *EdrEsetConnect) GetUrl() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Url
 }
 
 func (e *EdrEsetConnect) GetExtraProperties() map[string]interface{} {
@@ -11787,6 +11797,13 @@ func (e *EdrEsetConnect) SetCredential(credential *EsetCredential) {
 func (e *EdrEsetConnect) SetRegion(region ApiRegion) {
 	e.Region = region
 	e.require(edrEsetConnectFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EdrEsetConnect) SetUrl(url *string) {
+	e.Url = url
+	e.require(edrEsetConnectFieldUrl)
 }
 
 func (e *EdrEsetConnect) UnmarshalJSON(data []byte) error {
