@@ -13492,6 +13492,7 @@ var (
 	emailSecurityDefenderForOfficeFieldCredential = big.NewInt(1 << 0)
 	emailSecurityDefenderForOfficeFieldRegion     = big.NewInt(1 << 1)
 	emailSecurityDefenderForOfficeFieldTenantId   = big.NewInt(1 << 2)
+	emailSecurityDefenderForOfficeFieldUrl        = big.NewInt(1 << 3)
 )
 
 type EmailSecurityDefenderForOffice struct {
@@ -13500,6 +13501,8 @@ type EmailSecurityDefenderForOffice struct {
 	Region *MicrosoftDefenderRegion `json:"region,omitempty" url:"region,omitempty"`
 	// Tenant ID for the Microsoft Defender Management Console.
 	TenantId string `json:"tenant_id" url:"tenant_id"`
+	// Base URL for the Microsoft Graph API. Override for proxied or custom environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13527,6 +13530,13 @@ func (e *EmailSecurityDefenderForOffice) GetTenantId() string {
 		return ""
 	}
 	return e.TenantId
+}
+
+func (e *EmailSecurityDefenderForOffice) GetUrl() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Url
 }
 
 func (e *EmailSecurityDefenderForOffice) GetExtraProperties() map[string]interface{} {
@@ -13562,6 +13572,13 @@ func (e *EmailSecurityDefenderForOffice) SetRegion(region *MicrosoftDefenderRegi
 func (e *EmailSecurityDefenderForOffice) SetTenantId(tenantId string) {
 	e.TenantId = tenantId
 	e.require(emailSecurityDefenderForOfficeFieldTenantId)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityDefenderForOffice) SetUrl(url *string) {
+	e.Url = url
+	e.require(emailSecurityDefenderForOfficeFieldUrl)
 }
 
 func (e *EmailSecurityDefenderForOffice) UnmarshalJSON(data []byte) error {
