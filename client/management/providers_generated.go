@@ -6968,6 +6968,143 @@ func (c *ChatSlack) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+type CiscoAsaCredential struct {
+	Type string
+	// Username and password of an ASA user that can sign in to the ASA's HTTPS server, the one ASDM uses.
+	Basic *BasicCredential
+	// Reference to existing Username & Password.
+	BasicId BasicCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (c *CiscoAsaCredential) GetType() string {
+	if c == nil {
+		return ""
+	}
+	return c.Type
+}
+
+func (c *CiscoAsaCredential) GetBasic() *BasicCredential {
+	if c == nil {
+		return nil
+	}
+	return c.Basic
+}
+
+func (c *CiscoAsaCredential) GetBasicId() BasicCredentialId {
+	if c == nil {
+		return ""
+	}
+	return c.BasicId
+}
+
+func (c *CiscoAsaCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	c.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", c)
+	}
+	switch unmarshaler.Type {
+	case "basic":
+		value := new(BasicCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.Basic = value
+	case "basic_id":
+		var valueUnmarshaler struct {
+			BasicId BasicCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		c.BasicId = valueUnmarshaler.BasicId
+	}
+	c.rawJSON = nil
+	return nil
+}
+
+func (c CiscoAsaCredential) MarshalJSON() ([]byte, error) {
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if c.Basic != nil {
+		return internal.MarshalJSONWithExtraProperty(c.Basic, "type", "basic")
+	}
+	if c.BasicId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			BasicId BasicCredentialId `json:"value"`
+		}{
+			Type:    "basic_id",
+			BasicId: c.BasicId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(c.rawJSON) > 0 {
+		return c.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+type CiscoAsaCredentialVisitor interface {
+	VisitBasic(*BasicCredential) error
+	VisitBasicId(BasicCredentialId) error
+}
+
+func (c *CiscoAsaCredential) Accept(visitor CiscoAsaCredentialVisitor) error {
+	if c.Basic != nil {
+		return visitor.VisitBasic(c.Basic)
+	}
+	if c.BasicId != "" {
+		return visitor.VisitBasicId(c.BasicId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+func (c *CiscoAsaCredential) validate() error {
+	if c == nil {
+		return fmt.Errorf("type %T is nil", c)
+	}
+	var fields []string
+	if c.Basic != nil {
+		fields = append(fields, "basic")
+	}
+	if c.BasicId != "" {
+		fields = append(fields, "basic_id")
+	}
+	if len(fields) == 0 {
+		if c.Type != "" {
+			if len(c.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", c, c.Type)
+		}
+		return fmt.Errorf("type %T is empty", c)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", c, fields)
+	}
+	if c.Type != "" {
+		field := fields[0]
+		if c.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				c,
+				c.Type,
+				c,
+			)
+		}
+	}
+	return nil
+}
+
 type CiscoFmcCredential struct {
 	Type string
 	// Username and password of an FMC user with REST API access.
@@ -23197,6 +23334,126 @@ func (n *NetworkSecurityAzure) String() string {
 	return fmt.Sprintf("%#v", n)
 }
 
+// Configuration for Cisco Secure Firewall ASA.
+var (
+	networkSecurityCiscoAsaFieldCredential      = big.NewInt(1 << 0)
+	networkSecurityCiscoAsaFieldTlsVerification = big.NewInt(1 << 1)
+	networkSecurityCiscoAsaFieldUrl             = big.NewInt(1 << 2)
+)
+
+type NetworkSecurityCiscoAsa struct {
+	// ASA credentials with sufficient access privilege.
+	Credential *CiscoAsaCredential `json:"credential" url:"credential"`
+	// Use `custom_ca` when the ASA's certificate comes from a private CA, or `skip` when the ASA still uses its default self-signed certificate.
+	TlsVerification *TlsVerification `json:"tls_verification,omitempty" url:"tls_verification,omitempty"`
+	// Base URL of the ASA's HTTPS server, the address ASDM connects to.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NetworkSecurityCiscoAsa) GetCredential() *CiscoAsaCredential {
+	if n == nil {
+		return nil
+	}
+	return n.Credential
+}
+
+func (n *NetworkSecurityCiscoAsa) GetTlsVerification() *TlsVerification {
+	if n == nil {
+		return nil
+	}
+	return n.TlsVerification
+}
+
+func (n *NetworkSecurityCiscoAsa) GetUrl() string {
+	if n == nil {
+		return ""
+	}
+	return n.Url
+}
+
+func (n *NetworkSecurityCiscoAsa) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NetworkSecurityCiscoAsa) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCiscoAsa) SetCredential(credential *CiscoAsaCredential) {
+	n.Credential = credential
+	n.require(networkSecurityCiscoAsaFieldCredential)
+}
+
+// SetTlsVerification sets the TlsVerification field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCiscoAsa) SetTlsVerification(tlsVerification *TlsVerification) {
+	n.TlsVerification = tlsVerification
+	n.require(networkSecurityCiscoAsaFieldTlsVerification)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCiscoAsa) SetUrl(url string) {
+	n.Url = url
+	n.require(networkSecurityCiscoAsaFieldUrl)
+}
+
+func (n *NetworkSecurityCiscoAsa) UnmarshalJSON(data []byte) error {
+	type unmarshaler NetworkSecurityCiscoAsa
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NetworkSecurityCiscoAsa(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = nil
+	return nil
+}
+
+func (n *NetworkSecurityCiscoAsa) MarshalJSON() ([]byte, error) {
+	type embed NetworkSecurityCiscoAsa
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NetworkSecurityCiscoAsa) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
 // Configuration for Cisco Secure Firewall.
 //
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/cisco-fmc-networksecurity-setup)
@@ -27056,6 +27313,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/azure-networksecurity-setup)
 	NetworksecurityAzure *NetworkSecurityAzure
+	// Configuration for Cisco Secure Firewall ASA.
+	NetworksecurityCiscoAsa *NetworkSecurityCiscoAsa
 	// Configuration for Cisco Secure Firewall.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/cisco-fmc-networksecurity-setup)
@@ -28145,6 +28404,13 @@ func (p *ProviderConfig) GetNetworksecurityAzure() *NetworkSecurityAzure {
 		return nil
 	}
 	return p.NetworksecurityAzure
+}
+
+func (p *ProviderConfig) GetNetworksecurityCiscoAsa() *NetworkSecurityCiscoAsa {
+	if p == nil {
+		return nil
+	}
+	return p.NetworksecurityCiscoAsa
 }
 
 func (p *ProviderConfig) GetNetworksecurityCiscoFmc() *NetworkSecurityCiscoFmc {
@@ -29473,6 +29739,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.NetworksecurityAzure = value
+	case "networksecurity_cisco_asa":
+		value := new(NetworkSecurityCiscoAsa)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.NetworksecurityCiscoAsa = value
 	case "networksecurity_cisco_fmc":
 		value := new(NetworkSecurityCiscoFmc)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30379,6 +30651,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.NetworksecurityAzure != nil {
 		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityAzure, "type", "networksecurity_azure")
 	}
+	if p.NetworksecurityCiscoAsa != nil {
+		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityCiscoAsa, "type", "networksecurity_cisco_asa")
+	}
 	if p.NetworksecurityCiscoFmc != nil {
 		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityCiscoFmc, "type", "networksecurity_cisco_fmc")
 	}
@@ -30781,6 +31056,7 @@ type ProviderConfigVisitor interface {
 	VisitIncidentresponsePagerduty(*IncidentResponsePagerDuty) error
 	VisitNetworksecurityAws(*NetworkSecurityAws) error
 	VisitNetworksecurityAzure(*NetworkSecurityAzure) error
+	VisitNetworksecurityCiscoAsa(*NetworkSecurityCiscoAsa) error
 	VisitNetworksecurityCiscoFmc(*NetworkSecurityCiscoFmc) error
 	VisitNetworksecurityGoogle(*NetworkSecurityGoogle) error
 	VisitNotificationsJira(*NotificationsJira) error
@@ -31200,6 +31476,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.NetworksecurityAzure != nil {
 		return visitor.VisitNetworksecurityAzure(p.NetworksecurityAzure)
+	}
+	if p.NetworksecurityCiscoAsa != nil {
+		return visitor.VisitNetworksecurityCiscoAsa(p.NetworksecurityCiscoAsa)
 	}
 	if p.NetworksecurityCiscoFmc != nil {
 		return visitor.VisitNetworksecurityCiscoFmc(p.NetworksecurityCiscoFmc)
@@ -31818,6 +32097,9 @@ func (p *ProviderConfig) validate() error {
 	if p.NetworksecurityAzure != nil {
 		fields = append(fields, "networksecurity_azure")
 	}
+	if p.NetworksecurityCiscoAsa != nil {
+		fields = append(fields, "networksecurity_cisco_asa")
+	}
 	if p.NetworksecurityCiscoFmc != nil {
 		fields = append(fields, "networksecurity_cisco_fmc")
 	}
@@ -32350,6 +32632,8 @@ const (
 	ProviderConfigIdNetworkSecurityAws ProviderConfigId = "networksecurity_aws"
 	// Microsoft Azure Network Security
 	ProviderConfigIdNetworkSecurityAzure ProviderConfigId = "networksecurity_azure"
+	// Cisco Secure Firewall (ASA)
+	ProviderConfigIdNetworkSecurityCiscoAsa ProviderConfigId = "networksecurity_cisco_asa"
 	// Cisco Secure Firewall (FMC)
 	ProviderConfigIdNetworkSecurityCiscoFmc ProviderConfigId = "networksecurity_cisco_fmc"
 	// Google Network Security
@@ -32762,6 +33046,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdNetworkSecurityAws, nil
 	case "networksecurity_azure":
 		return ProviderConfigIdNetworkSecurityAzure, nil
+	case "networksecurity_cisco_asa":
+		return ProviderConfigIdNetworkSecurityCiscoAsa, nil
 	case "networksecurity_cisco_fmc":
 		return ProviderConfigIdNetworkSecurityCiscoFmc, nil
 	case "networksecurity_google":
