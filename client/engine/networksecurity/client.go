@@ -163,3 +163,21 @@ func (c *Client) DeleteFirewallRules(
     return response.Body, nil
 }
 
+// Returns the reusable objects firewall rules refer to, with what references each object and 
+// the other objects that hold the same values. Built-in objects are included and marked as such.
+func (c *Client) QueryFirewallObjects(
+    ctx context.Context,
+    request *engine.QueryFirewallObjectsRequest,
+    opts ...option.RequestOption,
+) (*engine.QueryFirewallObjectsResponse, error){
+    response, err := c.WithRawResponse.QueryFirewallObjects(
+        ctx,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+

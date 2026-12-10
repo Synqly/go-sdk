@@ -182,6 +182,72 @@ func (q *QueryDnsLogConfigurationsRequest) SetIncludeRawData(includeRawData *boo
 }
 
 var (
+	queryFirewallObjectsRequestFieldMeta           = big.NewInt(1 << 0)
+	queryFirewallObjectsRequestFieldLimit          = big.NewInt(1 << 1)
+	queryFirewallObjectsRequestFieldFilter         = big.NewInt(1 << 2)
+	queryFirewallObjectsRequestFieldCursor         = big.NewInt(1 << 3)
+	queryFirewallObjectsRequestFieldIncludeRawData = big.NewInt(1 << 4)
+)
+
+type QueryFirewallObjectsRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Number of firewall objects to return. Defaults to 50 with a maximum of 100. If a provider has a maximum limit lower than 100, the provider's maximum limit will be used instead. A page may hold fewer results than `limit`, or none, even when more remain; keep paging until the returned cursor is empty.
+	Limit *int `json:"-" url:"limit,omitempty"`
+	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/networksecurity/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
+	Filter []*string `json:"-" url:"filter,omitempty"`
+	// Start search from cursor position.
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (q *QueryFirewallObjectsRequest) require(field *big.Int) {
+	if q.explicitFields == nil {
+		q.explicitFields = big.NewInt(0)
+	}
+	q.explicitFields.Or(q.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsRequest) SetMeta(meta []*string) {
+	q.Meta = meta
+	q.require(queryFirewallObjectsRequestFieldMeta)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsRequest) SetLimit(limit *int) {
+	q.Limit = limit
+	q.require(queryFirewallObjectsRequestFieldLimit)
+}
+
+// SetFilter sets the Filter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsRequest) SetFilter(filter []*string) {
+	q.Filter = filter
+	q.require(queryFirewallObjectsRequestFieldFilter)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsRequest) SetCursor(cursor *string) {
+	q.Cursor = cursor
+	q.require(queryFirewallObjectsRequestFieldCursor)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsRequest) SetIncludeRawData(includeRawData *bool) {
+	q.IncludeRawData = includeRawData
+	q.require(queryFirewallObjectsRequestFieldIncludeRawData)
+}
+
+var (
 	queryFirewallRulesRequestFieldMeta           = big.NewInt(1 << 0)
 	queryFirewallRulesRequestFieldLimit          = big.NewInt(1 << 1)
 	queryFirewallRulesRequestFieldFilter         = big.NewInt(1 << 2)
@@ -751,6 +817,9 @@ func (d *DeleteFirewallRulesResponse) String() string {
 	}
 	return fmt.Sprintf("%#v", d)
 }
+
+// Firewall object discovered for the integration.
+type FirewallObjectRecord = *cloudresourcesinventoryinfo.CloudResourcesInventoryInfo
 
 // What a firewall rule does with the traffic it matches. Uses the same values as `firewall_rule.action` in Query Firewall Rules results.
 type FirewallRuleAction string
@@ -1446,6 +1515,142 @@ func (q *QueryDnsLogConfigurationsResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (q *QueryDnsLogConfigurationsResponse) String() string {
+	if q == nil {
+		return "<nil>"
+	}
+	if len(q.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(q); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", q)
+}
+
+var (
+	queryFirewallObjectsResponseFieldMessages = big.NewInt(1 << 0)
+	queryFirewallObjectsResponseFieldMeta     = big.NewInt(1 << 1)
+	queryFirewallObjectsResponseFieldCursor   = big.NewInt(1 << 2)
+	queryFirewallObjectsResponseFieldResult   = big.NewInt(1 << 3)
+)
+
+type QueryFirewallObjectsResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// Cursor to use to retrieve the next page of results
+	Cursor string `json:"cursor" url:"cursor"`
+	// List of firewall objects matching the query.
+	Result []FirewallObjectRecord `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (q *QueryFirewallObjectsResponse) GetMessages() *MessagesResponse {
+	if q == nil {
+		return nil
+	}
+	return q.Messages
+}
+
+func (q *QueryFirewallObjectsResponse) GetMeta() *MetaResponse {
+	if q == nil {
+		return nil
+	}
+	return q.Meta
+}
+
+func (q *QueryFirewallObjectsResponse) GetCursor() string {
+	if q == nil {
+		return ""
+	}
+	return q.Cursor
+}
+
+func (q *QueryFirewallObjectsResponse) GetResult() []FirewallObjectRecord {
+	if q == nil {
+		return nil
+	}
+	return q.Result
+}
+
+func (q *QueryFirewallObjectsResponse) GetExtraProperties() map[string]interface{} {
+	if q == nil {
+		return nil
+	}
+	return q.extraProperties
+}
+
+func (q *QueryFirewallObjectsResponse) require(field *big.Int) {
+	if q.explicitFields == nil {
+		q.explicitFields = big.NewInt(0)
+	}
+	q.explicitFields.Or(q.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsResponse) SetMessages(messages *MessagesResponse) {
+	q.Messages = messages
+	q.require(queryFirewallObjectsResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsResponse) SetMeta(meta *MetaResponse) {
+	q.Meta = meta
+	q.require(queryFirewallObjectsResponseFieldMeta)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsResponse) SetCursor(cursor string) {
+	q.Cursor = cursor
+	q.require(queryFirewallObjectsResponseFieldCursor)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFirewallObjectsResponse) SetResult(result []FirewallObjectRecord) {
+	q.Result = result
+	q.require(queryFirewallObjectsResponseFieldResult)
+}
+
+func (q *QueryFirewallObjectsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler QueryFirewallObjectsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*q = QueryFirewallObjectsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *q)
+	if err != nil {
+		return err
+	}
+	q.extraProperties = extraProperties
+	q.rawJSON = nil
+	return nil
+}
+
+func (q *QueryFirewallObjectsResponse) MarshalJSON() ([]byte, error) {
+	type embed QueryFirewallObjectsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*q),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (q *QueryFirewallObjectsResponse) String() string {
 	if q == nil {
 		return "<nil>"
 	}

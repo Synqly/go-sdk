@@ -21090,6 +21090,462 @@ func (f *Fingerprint) String() string {
 // 99 - Other: The algorithm is not mapped. See the <code>algorithm</code> attribute, which contains a data source specific value.
 type FingerprintAlgorithmId = int
 
+// A named, reusable value that firewall rules refer to instead of repeating it: an address, an address group, a service or a service group.
+var (
+	firewallObjectFieldDesc            = big.NewInt(1 << 0)
+	firewallObjectFieldDuplicateCount  = big.NewInt(1 << 1)
+	firewallObjectFieldDuplicateSetUid = big.NewInt(1 << 2)
+	firewallObjectFieldDuplicates      = big.NewInt(1 << 3)
+	firewallObjectFieldIsSystem        = big.NewInt(1 << 4)
+	firewallObjectFieldMembers         = big.NewInt(1 << 5)
+	firewallObjectFieldName            = big.NewInt(1 << 6)
+	firewallObjectFieldScope           = big.NewInt(1 << 7)
+	firewallObjectFieldType            = big.NewInt(1 << 8)
+	firewallObjectFieldTypeId          = big.NewInt(1 << 9)
+	firewallObjectFieldUid             = big.NewInt(1 << 10)
+	firewallObjectFieldUsage           = big.NewInt(1 << 11)
+	firewallObjectFieldValues          = big.NewInt(1 << 12)
+)
+
+type FirewallObject struct {
+	// The description of the object, as written in the source.
+	Desc *string `json:"desc,omitempty" url:"desc,omitempty"`
+	// The number of other objects of the same kind whose values are identical to this one's. Zero means the object has no duplicate. Absent when the object's values could not all be read.
+	DuplicateCount *int `json:"duplicate_count,omitempty" url:"duplicate_count,omitempty"`
+	// The identifier shared by this object and every object in <code>duplicates</code>, so a set of duplicates is one group-by away. It is derived from the kind and values the objects share, so it stays the same across calls while their values do. Absent when the object has no duplicate.
+	DuplicateSetUid *string `json:"duplicate_set_uid,omitempty" url:"duplicate_set_uid,omitempty"`
+	// The other objects of the same kind whose values are identical to this one's, so either could replace the other: addresses are compared with addresses, address groups with address groups, services with services and service groups with service groups. Each names the level of the hierarchy it is defined at.
+	Duplicates []*ResourceDetails `json:"duplicates,omitempty" url:"duplicates,omitempty"`
+	// Indicates whether the object is built into the source rather than created by a user. Built-in objects are typically never removed, whether used or not.
+	IsSystem *bool `json:"is_system,omitempty" url:"is_system,omitempty"`
+	// The objects a group directly contains. Values written into the group itself, rather than through another object, are not members; they appear only in the group's values.
+	Members []*ResourceDetails `json:"members,omitempty" url:"members,omitempty"`
+	// The name of the object.
+	Name string `json:"name" url:"name"`
+	// The level of the source's hierarchy where the object is defined, such as a domain. An object defined at a higher level is shared with every level below it.
+	Scope *string `json:"scope,omitempty" url:"scope,omitempty"`
+	// The kind of object, normalized to the caption of <code>type_id</code>. In the case of <code>Other</code>, it is defined by the source.
+	Type *string `json:"type,omitempty" url:"type,omitempty"`
+	// The normalized kind of object.
+	TypeId FirewallObjectTypeId `json:"type_id" url:"type_id"`
+	// The unique identifier of the object in the source.
+	Uid string `json:"uid" url:"uid"`
+	// What refers to the object. Absent when the source does not report it, or when the object, or a group containing it, is referenced in more places than can be read, since a partial count could make it look unused.
+	Usage *FirewallObjectUsage `json:"usage,omitempty" url:"usage,omitempty"`
+	// The addresses, names or services the object stands for, normalized so equal values compare equal: an address as CIDR (a host as a /32 or /128), an address range as <code>first-last</code> unless it is exactly one CIDR, a domain name in lower case, a service as <code>protocol/port</code> or <code>protocol/first-last</code> in lower case, or the protocol alone when it covers every port, and an ICMP service as <code>icmp/type</code> or <code>icmp/type/code</code> (<code>icmpv6</code> for IPv6), or the protocol alone for every ICMP type. A group lists the values of all its members, nested groups included, sorted and without repeats. Absent when any of the object's values could not be read, so a partial list never stands in for the whole.
+	Values []string `json:"values,omitempty" url:"values,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FirewallObject) GetDesc() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Desc
+}
+
+func (f *FirewallObject) GetDuplicateCount() *int {
+	if f == nil {
+		return nil
+	}
+	return f.DuplicateCount
+}
+
+func (f *FirewallObject) GetDuplicateSetUid() *string {
+	if f == nil {
+		return nil
+	}
+	return f.DuplicateSetUid
+}
+
+func (f *FirewallObject) GetDuplicates() []*ResourceDetails {
+	if f == nil {
+		return nil
+	}
+	return f.Duplicates
+}
+
+func (f *FirewallObject) GetIsSystem() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.IsSystem
+}
+
+func (f *FirewallObject) GetMembers() []*ResourceDetails {
+	if f == nil {
+		return nil
+	}
+	return f.Members
+}
+
+func (f *FirewallObject) GetName() string {
+	if f == nil {
+		return ""
+	}
+	return f.Name
+}
+
+func (f *FirewallObject) GetScope() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Scope
+}
+
+func (f *FirewallObject) GetType() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Type
+}
+
+func (f *FirewallObject) GetTypeId() FirewallObjectTypeId {
+	if f == nil {
+		return 0
+	}
+	return f.TypeId
+}
+
+func (f *FirewallObject) GetUid() string {
+	if f == nil {
+		return ""
+	}
+	return f.Uid
+}
+
+func (f *FirewallObject) GetUsage() *FirewallObjectUsage {
+	if f == nil {
+		return nil
+	}
+	return f.Usage
+}
+
+func (f *FirewallObject) GetValues() []string {
+	if f == nil {
+		return nil
+	}
+	return f.Values
+}
+
+func (f *FirewallObject) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FirewallObject) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetDesc sets the Desc field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetDesc(desc *string) {
+	f.Desc = desc
+	f.require(firewallObjectFieldDesc)
+}
+
+// SetDuplicateCount sets the DuplicateCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetDuplicateCount(duplicateCount *int) {
+	f.DuplicateCount = duplicateCount
+	f.require(firewallObjectFieldDuplicateCount)
+}
+
+// SetDuplicateSetUid sets the DuplicateSetUid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetDuplicateSetUid(duplicateSetUid *string) {
+	f.DuplicateSetUid = duplicateSetUid
+	f.require(firewallObjectFieldDuplicateSetUid)
+}
+
+// SetDuplicates sets the Duplicates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetDuplicates(duplicates []*ResourceDetails) {
+	f.Duplicates = duplicates
+	f.require(firewallObjectFieldDuplicates)
+}
+
+// SetIsSystem sets the IsSystem field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetIsSystem(isSystem *bool) {
+	f.IsSystem = isSystem
+	f.require(firewallObjectFieldIsSystem)
+}
+
+// SetMembers sets the Members field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetMembers(members []*ResourceDetails) {
+	f.Members = members
+	f.require(firewallObjectFieldMembers)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetName(name string) {
+	f.Name = name
+	f.require(firewallObjectFieldName)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetScope(scope *string) {
+	f.Scope = scope
+	f.require(firewallObjectFieldScope)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetType(type_ *string) {
+	f.Type = type_
+	f.require(firewallObjectFieldType)
+}
+
+// SetTypeId sets the TypeId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetTypeId(typeId FirewallObjectTypeId) {
+	f.TypeId = typeId
+	f.require(firewallObjectFieldTypeId)
+}
+
+// SetUid sets the Uid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetUid(uid string) {
+	f.Uid = uid
+	f.require(firewallObjectFieldUid)
+}
+
+// SetUsage sets the Usage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetUsage(usage *FirewallObjectUsage) {
+	f.Usage = usage
+	f.require(firewallObjectFieldUsage)
+}
+
+// SetValues sets the Values field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetValues(values []string) {
+	f.Values = values
+	f.require(firewallObjectFieldValues)
+}
+
+func (f *FirewallObject) UnmarshalJSON(data []byte) error {
+	type unmarshaler FirewallObject
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FirewallObject(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = nil
+	return nil
+}
+
+func (f *FirewallObject) MarshalJSON() ([]byte, error) {
+	type embed FirewallObject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FirewallObject) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+// What refers to a firewall object, as the source reports it. A count is absent when the source cannot report it.
+var (
+	firewallObjectUsageFieldGroupCount     = big.NewInt(1 << 0)
+	firewallObjectUsageFieldOtherCount     = big.NewInt(1 << 1)
+	firewallObjectUsageFieldPolicyCount    = big.NewInt(1 << 2)
+	firewallObjectUsageFieldReferenceCount = big.NewInt(1 << 3)
+	firewallObjectUsageFieldReferencedBy   = big.NewInt(1 << 4)
+)
+
+type FirewallObjectUsage struct {
+	// The number of groups that directly contain the object.
+	GroupCount *int `json:"group_count,omitempty" url:"group_count,omitempty"`
+	// The number of references to the object from anything other than a security policy or a group, such as a NAT policy, a VPN or a device setting like a static route.
+	OtherCount *int `json:"other_count,omitempty" url:"other_count,omitempty"`
+	// The number of security policies whose rules use the object, directly or through any chain of groups. Zero means no security rule uses it.
+	PolicyCount *int `json:"policy_count,omitempty" url:"policy_count,omitempty"`
+	// The number of things that directly reference the object, of any kind. A security policy counts once however many of its rules use the object.
+	ReferenceCount *int `json:"reference_count,omitempty" url:"reference_count,omitempty"`
+	// The things that directly reference the object. An object is typed with the captions of <code>firewall_object.type_id</code>, a security policy with the policy type firewall rules carry, and anything else with the source's own type.
+	ReferencedBy []*ResourceDetails `json:"referenced_by,omitempty" url:"referenced_by,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FirewallObjectUsage) GetGroupCount() *int {
+	if f == nil {
+		return nil
+	}
+	return f.GroupCount
+}
+
+func (f *FirewallObjectUsage) GetOtherCount() *int {
+	if f == nil {
+		return nil
+	}
+	return f.OtherCount
+}
+
+func (f *FirewallObjectUsage) GetPolicyCount() *int {
+	if f == nil {
+		return nil
+	}
+	return f.PolicyCount
+}
+
+func (f *FirewallObjectUsage) GetReferenceCount() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ReferenceCount
+}
+
+func (f *FirewallObjectUsage) GetReferencedBy() []*ResourceDetails {
+	if f == nil {
+		return nil
+	}
+	return f.ReferencedBy
+}
+
+func (f *FirewallObjectUsage) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FirewallObjectUsage) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetGroupCount sets the GroupCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObjectUsage) SetGroupCount(groupCount *int) {
+	f.GroupCount = groupCount
+	f.require(firewallObjectUsageFieldGroupCount)
+}
+
+// SetOtherCount sets the OtherCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObjectUsage) SetOtherCount(otherCount *int) {
+	f.OtherCount = otherCount
+	f.require(firewallObjectUsageFieldOtherCount)
+}
+
+// SetPolicyCount sets the PolicyCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObjectUsage) SetPolicyCount(policyCount *int) {
+	f.PolicyCount = policyCount
+	f.require(firewallObjectUsageFieldPolicyCount)
+}
+
+// SetReferenceCount sets the ReferenceCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObjectUsage) SetReferenceCount(referenceCount *int) {
+	f.ReferenceCount = referenceCount
+	f.require(firewallObjectUsageFieldReferenceCount)
+}
+
+// SetReferencedBy sets the ReferencedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObjectUsage) SetReferencedBy(referencedBy []*ResourceDetails) {
+	f.ReferencedBy = referencedBy
+	f.require(firewallObjectUsageFieldReferencedBy)
+}
+
+func (f *FirewallObjectUsage) UnmarshalJSON(data []byte) error {
+	type unmarshaler FirewallObjectUsage
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FirewallObjectUsage(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = nil
+	return nil
+}
+
+func (f *FirewallObjectUsage) MarshalJSON() ([]byte, error) {
+	type embed FirewallObjectUsage
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FirewallObjectUsage) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+// FirewallObjectTypeId is an enum, and the following values are allowed.
+// 0 - Unknown: The kind of object is unknown.
+// 1 - Host: A single address.
+// 2 - Network: An address block, as CIDR.
+// 3 - AddressRange: A run of addresses from a first to a last.
+// 4 - FQDN: A domain name.
+// 5 - AddressGroup: A group of addresses, possibly nested.
+// 6 - Service: A protocol, with the ports it covers.
+// 7 - ServiceGroup: A group of services, possibly nested.
+// 99 - Other: The kind of object is not mapped. See the <code>type</code> attribute, which contains a data source specific value.
+type FirewallObjectTypeId = int
+
 // The Firewall Rule object represents a specific rule within a firewall policy or event. It contains information about a rule's configuration, properties, and associated actions that define how network traffic is handled by the firewall.
 var (
 	firewallRuleFieldAction             = big.NewInt(1 << 0)
@@ -40304,13 +40760,14 @@ var (
 	resourceDetailsFieldResourceRelationship = big.NewInt(1 << 18)
 	resourceDetailsFieldRole                 = big.NewInt(1 << 19)
 	resourceDetailsFieldRoleId               = big.NewInt(1 << 20)
-	resourceDetailsFieldSrcUrl               = big.NewInt(1 << 21)
-	resourceDetailsFieldTags                 = big.NewInt(1 << 22)
-	resourceDetailsFieldType                 = big.NewInt(1 << 23)
-	resourceDetailsFieldUid                  = big.NewInt(1 << 24)
-	resourceDetailsFieldUidAlt               = big.NewInt(1 << 25)
-	resourceDetailsFieldVersion              = big.NewInt(1 << 26)
-	resourceDetailsFieldZone                 = big.NewInt(1 << 27)
+	resourceDetailsFieldScope                = big.NewInt(1 << 21)
+	resourceDetailsFieldSrcUrl               = big.NewInt(1 << 22)
+	resourceDetailsFieldTags                 = big.NewInt(1 << 23)
+	resourceDetailsFieldType                 = big.NewInt(1 << 24)
+	resourceDetailsFieldUid                  = big.NewInt(1 << 25)
+	resourceDetailsFieldUidAlt               = big.NewInt(1 << 26)
+	resourceDetailsFieldVersion              = big.NewInt(1 << 27)
+	resourceDetailsFieldZone                 = big.NewInt(1 << 28)
 )
 
 type ResourceDetails struct {
@@ -40356,6 +40813,8 @@ type ResourceDetails struct {
 	Role *string `json:"role,omitempty" url:"role,omitempty"`
 	// The normalized identifier of the resource's role in the context of the event or finding.
 	RoleId *ResourceDetailsRoleId `json:"role_id,omitempty" url:"role_id,omitempty"`
+	// The level of the source's hierarchy where the resource is defined, such as a domain. Absent when the source does not place the resource in a hierarchy.
+	Scope *string `json:"scope,omitempty" url:"scope,omitempty"`
 	// The URL of the resource in the event sources system.
 	SrcUrl *UrlString `json:"src_url,omitempty" url:"src_url,omitempty"`
 	// The list of tags; <code>{key:value}</code> pairs associated to the resource.
@@ -40523,6 +40982,13 @@ func (r *ResourceDetails) GetRoleId() *ResourceDetailsRoleId {
 		return nil
 	}
 	return r.RoleId
+}
+
+func (r *ResourceDetails) GetScope() *string {
+	if r == nil {
+		return nil
+	}
+	return r.Scope
 }
 
 func (r *ResourceDetails) GetSrcUrl() *UrlString {
@@ -40733,6 +41199,13 @@ func (r *ResourceDetails) SetRole(role *string) {
 func (r *ResourceDetails) SetRoleId(roleId *ResourceDetailsRoleId) {
 	r.RoleId = roleId
 	r.require(resourceDetailsFieldRoleId)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ResourceDetails) SetScope(scope *string) {
+	r.Scope = scope
+	r.require(resourceDetailsFieldScope)
 }
 
 // SetSrcUrl sets the SrcUrl field and marks it as non-optional;

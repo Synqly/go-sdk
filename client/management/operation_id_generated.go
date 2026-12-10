@@ -119,6 +119,7 @@ const (
 	OperationIdNetworksecurityDeleteFirewallRules               OperationId = "networksecurity_delete_firewall_rules"
 	OperationIdNetworksecurityQueryDnsEvents                    OperationId = "networksecurity_query_dns_events"
 	OperationIdNetworksecurityQueryDnsLogConfigurations         OperationId = "networksecurity_query_dns_log_configurations"
+	OperationIdNetworksecurityQueryFirewallObjects              OperationId = "networksecurity_query_firewall_objects"
 	OperationIdNetworksecurityQueryFirewallRules                OperationId = "networksecurity_query_firewall_rules"
 	OperationIdNetworksecurityQueryTrafficEvents                OperationId = "networksecurity_query_traffic_events"
 	OperationIdNetworksecurityQueryTrafficLogConfigurations     OperationId = "networksecurity_query_traffic_log_configurations"
@@ -414,6 +415,8 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdNetworksecurityQueryDnsEvents, nil
 	case "networksecurity_query_dns_log_configurations":
 		return OperationIdNetworksecurityQueryDnsLogConfigurations, nil
+	case "networksecurity_query_firewall_objects":
+		return OperationIdNetworksecurityQueryFirewallObjects, nil
 	case "networksecurity_query_firewall_rules":
 		return OperationIdNetworksecurityQueryFirewallRules, nil
 	case "networksecurity_query_traffic_events":

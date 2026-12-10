@@ -121,6 +121,7 @@ const (
 	OperationScopeNetworksecurityDeleteFirewallRules               OperationScope = "networksecurity_delete_firewall_rules"
 	OperationScopeNetworksecurityQueryDnsEvents                    OperationScope = "networksecurity_query_dns_events"
 	OperationScopeNetworksecurityQueryDnsLogConfigurations         OperationScope = "networksecurity_query_dns_log_configurations"
+	OperationScopeNetworksecurityQueryFirewallObjects              OperationScope = "networksecurity_query_firewall_objects"
 	OperationScopeNetworksecurityQueryFirewallRules                OperationScope = "networksecurity_query_firewall_rules"
 	OperationScopeNetworksecurityQueryTrafficEvents                OperationScope = "networksecurity_query_traffic_events"
 	OperationScopeNetworksecurityQueryTrafficLogConfigurations     OperationScope = "networksecurity_query_traffic_log_configurations"
@@ -418,6 +419,8 @@ func NewOperationScopeFromString(s string) (OperationScope, error) {
 		return OperationScopeNetworksecurityQueryDnsEvents, nil
 	case "networksecurity_query_dns_log_configurations":
 		return OperationScopeNetworksecurityQueryDnsLogConfigurations, nil
+	case "networksecurity_query_firewall_objects":
+		return OperationScopeNetworksecurityQueryFirewallObjects, nil
 	case "networksecurity_query_firewall_rules":
 		return OperationScopeNetworksecurityQueryFirewallRules, nil
 	case "networksecurity_query_traffic_events":

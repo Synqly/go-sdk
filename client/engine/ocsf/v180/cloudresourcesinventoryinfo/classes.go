@@ -60,39 +60,40 @@ var (
 	cloudResourcesInventoryInfoFieldEndTime         = big.NewInt(1 << 20)
 	cloudResourcesInventoryInfoFieldEndTimeDt       = big.NewInt(1 << 21)
 	cloudResourcesInventoryInfoFieldEnrichments     = big.NewInt(1 << 22)
-	cloudResourcesInventoryInfoFieldFirewallRule    = big.NewInt(1 << 23)
-	cloudResourcesInventoryInfoFieldIdp             = big.NewInt(1 << 24)
-	cloudResourcesInventoryInfoFieldIsAlert         = big.NewInt(1 << 25)
-	cloudResourcesInventoryInfoFieldMalware         = big.NewInt(1 << 26)
-	cloudResourcesInventoryInfoFieldMalwareScanInfo = big.NewInt(1 << 27)
-	cloudResourcesInventoryInfoFieldMessage         = big.NewInt(1 << 28)
-	cloudResourcesInventoryInfoFieldMetadata        = big.NewInt(1 << 29)
-	cloudResourcesInventoryInfoFieldObservables     = big.NewInt(1 << 30)
-	cloudResourcesInventoryInfoFieldPolicy          = big.NewInt(1 << 31)
-	cloudResourcesInventoryInfoFieldRawData         = big.NewInt(1 << 32)
-	cloudResourcesInventoryInfoFieldRawDataHash     = big.NewInt(1 << 33)
-	cloudResourcesInventoryInfoFieldRawDataSize     = big.NewInt(1 << 34)
-	cloudResourcesInventoryInfoFieldRegion          = big.NewInt(1 << 35)
-	cloudResourcesInventoryInfoFieldResources       = big.NewInt(1 << 36)
-	cloudResourcesInventoryInfoFieldRiskDetails     = big.NewInt(1 << 37)
-	cloudResourcesInventoryInfoFieldRiskLevel       = big.NewInt(1 << 38)
-	cloudResourcesInventoryInfoFieldRiskLevelId     = big.NewInt(1 << 39)
-	cloudResourcesInventoryInfoFieldRiskScore       = big.NewInt(1 << 40)
-	cloudResourcesInventoryInfoFieldSeverity        = big.NewInt(1 << 41)
-	cloudResourcesInventoryInfoFieldSeverityId      = big.NewInt(1 << 42)
-	cloudResourcesInventoryInfoFieldStartTime       = big.NewInt(1 << 43)
-	cloudResourcesInventoryInfoFieldStartTimeDt     = big.NewInt(1 << 44)
-	cloudResourcesInventoryInfoFieldStatus          = big.NewInt(1 << 45)
-	cloudResourcesInventoryInfoFieldStatusCode      = big.NewInt(1 << 46)
-	cloudResourcesInventoryInfoFieldStatusDetail    = big.NewInt(1 << 47)
-	cloudResourcesInventoryInfoFieldStatusId        = big.NewInt(1 << 48)
-	cloudResourcesInventoryInfoFieldTable           = big.NewInt(1 << 49)
-	cloudResourcesInventoryInfoFieldTime            = big.NewInt(1 << 50)
-	cloudResourcesInventoryInfoFieldTimeDt          = big.NewInt(1 << 51)
-	cloudResourcesInventoryInfoFieldTimezoneOffset  = big.NewInt(1 << 52)
-	cloudResourcesInventoryInfoFieldTypeName        = big.NewInt(1 << 53)
-	cloudResourcesInventoryInfoFieldTypeUid         = big.NewInt(1 << 54)
-	cloudResourcesInventoryInfoFieldUnmapped        = big.NewInt(1 << 55)
+	cloudResourcesInventoryInfoFieldFirewallObject  = big.NewInt(1 << 23)
+	cloudResourcesInventoryInfoFieldFirewallRule    = big.NewInt(1 << 24)
+	cloudResourcesInventoryInfoFieldIdp             = big.NewInt(1 << 25)
+	cloudResourcesInventoryInfoFieldIsAlert         = big.NewInt(1 << 26)
+	cloudResourcesInventoryInfoFieldMalware         = big.NewInt(1 << 27)
+	cloudResourcesInventoryInfoFieldMalwareScanInfo = big.NewInt(1 << 28)
+	cloudResourcesInventoryInfoFieldMessage         = big.NewInt(1 << 29)
+	cloudResourcesInventoryInfoFieldMetadata        = big.NewInt(1 << 30)
+	cloudResourcesInventoryInfoFieldObservables     = big.NewInt(1 << 31)
+	cloudResourcesInventoryInfoFieldPolicy          = big.NewInt(1 << 32)
+	cloudResourcesInventoryInfoFieldRawData         = big.NewInt(1 << 33)
+	cloudResourcesInventoryInfoFieldRawDataHash     = big.NewInt(1 << 34)
+	cloudResourcesInventoryInfoFieldRawDataSize     = big.NewInt(1 << 35)
+	cloudResourcesInventoryInfoFieldRegion          = big.NewInt(1 << 36)
+	cloudResourcesInventoryInfoFieldResources       = big.NewInt(1 << 37)
+	cloudResourcesInventoryInfoFieldRiskDetails     = big.NewInt(1 << 38)
+	cloudResourcesInventoryInfoFieldRiskLevel       = big.NewInt(1 << 39)
+	cloudResourcesInventoryInfoFieldRiskLevelId     = big.NewInt(1 << 40)
+	cloudResourcesInventoryInfoFieldRiskScore       = big.NewInt(1 << 41)
+	cloudResourcesInventoryInfoFieldSeverity        = big.NewInt(1 << 42)
+	cloudResourcesInventoryInfoFieldSeverityId      = big.NewInt(1 << 43)
+	cloudResourcesInventoryInfoFieldStartTime       = big.NewInt(1 << 44)
+	cloudResourcesInventoryInfoFieldStartTimeDt     = big.NewInt(1 << 45)
+	cloudResourcesInventoryInfoFieldStatus          = big.NewInt(1 << 46)
+	cloudResourcesInventoryInfoFieldStatusCode      = big.NewInt(1 << 47)
+	cloudResourcesInventoryInfoFieldStatusDetail    = big.NewInt(1 << 48)
+	cloudResourcesInventoryInfoFieldStatusId        = big.NewInt(1 << 49)
+	cloudResourcesInventoryInfoFieldTable           = big.NewInt(1 << 50)
+	cloudResourcesInventoryInfoFieldTime            = big.NewInt(1 << 51)
+	cloudResourcesInventoryInfoFieldTimeDt          = big.NewInt(1 << 52)
+	cloudResourcesInventoryInfoFieldTimezoneOffset  = big.NewInt(1 << 53)
+	cloudResourcesInventoryInfoFieldTypeName        = big.NewInt(1 << 54)
+	cloudResourcesInventoryInfoFieldTypeUid         = big.NewInt(1 << 55)
+	cloudResourcesInventoryInfoFieldUnmapped        = big.NewInt(1 << 56)
 )
 
 type CloudResourcesInventoryInfo struct {
@@ -142,6 +143,8 @@ type CloudResourcesInventoryInfo struct {
 	EndTimeDt *time.Time `json:"end_time_dt,omitempty" url:"end_time_dt,omitempty"`
 	// The additional information from an external data source, which is associated with the event or a finding. For example add location information for the IP address in the DNS answers:</p><code>[{"name": "answers.ip", "value": "92.24.47.250", "type": "location", "data": {"city": "Socotra", "continent": "Asia", "coordinates": [-25.4153, 17.0743], "country": "YE", "desc": "Yemen"}}]</code>
 	Enrichments []*v180.Enrichment `json:"enrichments,omitempty" url:"enrichments,omitempty"`
+	// A named, reusable value that firewall rules refer to, such as an address, a service or a group of either.
+	FirewallObject *v180.FirewallObject `json:"firewall_object,omitempty" url:"firewall_object,omitempty"`
 	// The firewall rule that pertains to the control that triggered the event, if applicable.
 	FirewallRule *v180.FirewallRule `json:"firewall_rule,omitempty" url:"firewall_rule,omitempty"`
 	// The Identity Provider that is being discovered by an inventory process, or that is related to the cloud resource(s) being discovered by an inventory process.
@@ -375,6 +378,13 @@ func (c *CloudResourcesInventoryInfo) GetEnrichments() []*v180.Enrichment {
 		return nil
 	}
 	return c.Enrichments
+}
+
+func (c *CloudResourcesInventoryInfo) GetFirewallObject() *v180.FirewallObject {
+	if c == nil {
+		return nil
+	}
+	return c.FirewallObject
 }
 
 func (c *CloudResourcesInventoryInfo) GetFirewallRule() *v180.FirewallRule {
@@ -781,6 +791,13 @@ func (c *CloudResourcesInventoryInfo) SetEndTimeDt(endTimeDt *time.Time) {
 func (c *CloudResourcesInventoryInfo) SetEnrichments(enrichments []*v180.Enrichment) {
 	c.Enrichments = enrichments
 	c.require(cloudResourcesInventoryInfoFieldEnrichments)
+}
+
+// SetFirewallObject sets the FirewallObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CloudResourcesInventoryInfo) SetFirewallObject(firewallObject *v180.FirewallObject) {
+	c.FirewallObject = firewallObject
+	c.require(cloudResourcesInventoryInfoFieldFirewallObject)
 }
 
 // SetFirewallRule sets the FirewallRule field and marks it as non-optional;

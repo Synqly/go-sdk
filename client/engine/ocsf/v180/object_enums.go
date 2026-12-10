@@ -1020,6 +1020,28 @@ const Fingerprint_Algorithm_MD6 FingerprintAlgorithmId = 28
 // Other. The algorithm is not mapped. See the <code>algorithm</code> attribute, which contains a data source specific value.
 const Fingerprint_Algorithm_Other FingerprintAlgorithmId = 99
 
+// FirewallObjectTypeId Values
+// Type ID. The normalized kind of object.
+
+// Unknown. The kind of object is unknown.
+const FirewallObject_Type_Unknown FirewallObjectTypeId = 0
+// Host. A single address.
+const FirewallObject_Type_Host FirewallObjectTypeId = 1
+// Network. An address block, as CIDR.
+const FirewallObject_Type_Network FirewallObjectTypeId = 2
+// AddressRange. A run of addresses from a first to a last.
+const FirewallObject_Type_AddressRange FirewallObjectTypeId = 3
+// FQDN. A domain name.
+const FirewallObject_Type_FQDN FirewallObjectTypeId = 4
+// AddressGroup. A group of addresses, possibly nested.
+const FirewallObject_Type_AddressGroup FirewallObjectTypeId = 5
+// Service. A protocol, with the ports it covers.
+const FirewallObject_Type_Service FirewallObjectTypeId = 6
+// ServiceGroup. A group of services, possibly nested.
+const FirewallObject_Type_ServiceGroup FirewallObjectTypeId = 7
+// Other. The kind of object is not mapped. See the <code>type</code> attribute, which contains a data source specific value.
+const FirewallObject_Type_Other FirewallObjectTypeId = 99
+
 // FirewallRuleActionId Values
 // Action ID. The normalized action the rule applies to matching traffic.
 
