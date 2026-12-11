@@ -243,7 +243,8 @@ var (
 	queryAssetsRequestFieldLimit          = big.NewInt(1 << 1)
 	queryAssetsRequestFieldCursor         = big.NewInt(1 << 2)
 	queryAssetsRequestFieldFilter         = big.NewInt(1 << 3)
-	queryAssetsRequestFieldIncludeRawData = big.NewInt(1 << 4)
+	queryAssetsRequestFieldOrder          = big.NewInt(1 << 4)
+	queryAssetsRequestFieldIncludeRawData = big.NewInt(1 << 5)
 )
 
 type QueryAssetsRequest struct {
@@ -255,6 +256,9 @@ type QueryAssetsRequest struct {
 	Cursor *string `json:"-" url:"cursor,omitempty"`
 	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/vulnerabilities/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
 	Filter []*string `json:"-" url:"filter,omitempty"`
+	// Select a field to order the results by. To control the direction of the sorting, append `[asc]` or `[desc]` to the field name; the direction defaults to `asc`. For example, `device.last_seen_time[desc]` sorts the results by `device.last_seen_time` in descending order. Without `order`, results come in the provider's default order.
+	// The fields a provider can order by are listed in its capabilities. A provider that cannot sort ignores `order`, and the response carries a problem in `messages` saying so. Ordering by a field the provider does not support is a 400.
+	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
 
@@ -297,6 +301,13 @@ func (q *QueryAssetsRequest) SetFilter(filter []*string) {
 	q.require(queryAssetsRequestFieldFilter)
 }
 
+// SetOrder sets the Order field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryAssetsRequest) SetOrder(order *string) {
+	q.Order = order
+	q.require(queryAssetsRequestFieldOrder)
+}
+
 // SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (q *QueryAssetsRequest) SetIncludeRawData(includeRawData *bool) {
@@ -309,7 +320,8 @@ var (
 	queryFindingsRequestFieldLimit          = big.NewInt(1 << 1)
 	queryFindingsRequestFieldCursor         = big.NewInt(1 << 2)
 	queryFindingsRequestFieldFilter         = big.NewInt(1 << 3)
-	queryFindingsRequestFieldIncludeRawData = big.NewInt(1 << 4)
+	queryFindingsRequestFieldOrder          = big.NewInt(1 << 4)
+	queryFindingsRequestFieldIncludeRawData = big.NewInt(1 << 5)
 )
 
 type QueryFindingsRequest struct {
@@ -321,6 +333,9 @@ type QueryFindingsRequest struct {
 	Cursor *string `json:"-" url:"cursor,omitempty"`
 	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/vulnerabilities/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
 	Filter []*string `json:"-" url:"filter,omitempty"`
+	// Select a field to order the results by. To control the direction of the sorting, append `[asc]` or `[desc]` to the field name; the direction defaults to `asc`. Without `order`, results come in the provider's default order.
+	// The fields a provider can order by are listed in its capabilities. A provider that cannot sort ignores `order`, and the response carries a problem in `messages` saying so. Ordering by a field the provider does not support is a 400.
+	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
 
@@ -361,6 +376,13 @@ func (q *QueryFindingsRequest) SetCursor(cursor *string) {
 func (q *QueryFindingsRequest) SetFilter(filter []*string) {
 	q.Filter = filter
 	q.require(queryFindingsRequestFieldFilter)
+}
+
+// SetOrder sets the Order field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFindingsRequest) SetOrder(order *string) {
+	q.Order = order
+	q.require(queryFindingsRequestFieldOrder)
 }
 
 // SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
