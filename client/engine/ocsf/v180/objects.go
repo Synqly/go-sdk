@@ -21092,31 +21092,34 @@ type FingerprintAlgorithmId = int
 
 // A named, reusable value that firewall rules refer to instead of repeating it: an address, an address group, a service or a service group.
 var (
-	firewallObjectFieldDesc            = big.NewInt(1 << 0)
-	firewallObjectFieldDuplicateCount  = big.NewInt(1 << 1)
-	firewallObjectFieldDuplicateSetUid = big.NewInt(1 << 2)
-	firewallObjectFieldDuplicates      = big.NewInt(1 << 3)
-	firewallObjectFieldIsSystem        = big.NewInt(1 << 4)
-	firewallObjectFieldMembers         = big.NewInt(1 << 5)
-	firewallObjectFieldName            = big.NewInt(1 << 6)
-	firewallObjectFieldScope           = big.NewInt(1 << 7)
-	firewallObjectFieldType            = big.NewInt(1 << 8)
-	firewallObjectFieldTypeId          = big.NewInt(1 << 9)
-	firewallObjectFieldUid             = big.NewInt(1 << 10)
-	firewallObjectFieldUsage           = big.NewInt(1 << 11)
-	firewallObjectFieldValues          = big.NewInt(1 << 12)
+	firewallObjectFieldDesc                         = big.NewInt(1 << 0)
+	firewallObjectFieldDuplicateCount               = big.NewInt(1 << 1)
+	firewallObjectFieldDuplicateSetUid              = big.NewInt(1 << 2)
+	firewallObjectFieldDuplicates                   = big.NewInt(1 << 3)
+	firewallObjectFieldIsDuplicateSetRepresentative = big.NewInt(1 << 4)
+	firewallObjectFieldIsSystem                     = big.NewInt(1 << 5)
+	firewallObjectFieldMembers                      = big.NewInt(1 << 6)
+	firewallObjectFieldName                         = big.NewInt(1 << 7)
+	firewallObjectFieldScope                        = big.NewInt(1 << 8)
+	firewallObjectFieldType                         = big.NewInt(1 << 9)
+	firewallObjectFieldTypeId                       = big.NewInt(1 << 10)
+	firewallObjectFieldUid                          = big.NewInt(1 << 11)
+	firewallObjectFieldUsage                        = big.NewInt(1 << 12)
+	firewallObjectFieldValues                       = big.NewInt(1 << 13)
 )
 
 type FirewallObject struct {
 	// The description of the object, as written in the source.
 	Desc *string `json:"desc,omitempty" url:"desc,omitempty"`
-	// The number of other objects of the same kind whose values are identical to this one's. Zero means the object has no duplicate. Absent when the object's values could not all be read.
+	// The number of other objects of the same kind whose values are identical to this one's. Zero means the object has no duplicate.
 	DuplicateCount *int `json:"duplicate_count,omitempty" url:"duplicate_count,omitempty"`
-	// The identifier shared by this object and every object in <code>duplicates</code>, so a set of duplicates is one group-by away. It is derived from the kind and values the objects share, so it stays the same across calls while their values do. Absent when the object has no duplicate.
+	// The identifier shared by this object and every object in <code>duplicates</code>. Absent when the object has no duplicate.
 	DuplicateSetUid *string `json:"duplicate_set_uid,omitempty" url:"duplicate_set_uid,omitempty"`
-	// The other objects of the same kind whose values are identical to this one's, so either could replace the other: addresses are compared with addresses, address groups with address groups, services with services and service groups with service groups. Each names the level of the hierarchy it is defined at.
+	// The other objects of the same kind whose values are identical to this one's: addresses are compared with addresses, address groups with address groups, services with services and service groups with service groups. Each names the level of the hierarchy it is defined at.
 	Duplicates []*ResourceDetails `json:"duplicates,omitempty" url:"duplicates,omitempty"`
-	// Indicates whether the object is built into the source rather than created by a user. Built-in objects are typically never removed, whether used or not.
+	// Indicates whether the object is the one that stands for its set of duplicates.
+	IsDuplicateSetRepresentative *bool `json:"is_duplicate_set_representative,omitempty" url:"is_duplicate_set_representative,omitempty"`
+	// Indicates whether the object is built into the source rather than created by a user.
 	IsSystem *bool `json:"is_system,omitempty" url:"is_system,omitempty"`
 	// The objects a group directly contains. Values written into the group itself, rather than through another object, are not members; they appear only in the group's values.
 	Members []*ResourceDetails `json:"members,omitempty" url:"members,omitempty"`
@@ -21130,9 +21133,9 @@ type FirewallObject struct {
 	TypeId FirewallObjectTypeId `json:"type_id" url:"type_id"`
 	// The unique identifier of the object in the source.
 	Uid string `json:"uid" url:"uid"`
-	// What refers to the object. Absent when the source does not report it, or when the object, or a group containing it, is referenced in more places than can be read, since a partial count could make it look unused.
+	// What refers to the object.
 	Usage *FirewallObjectUsage `json:"usage,omitempty" url:"usage,omitempty"`
-	// The addresses, names or services the object stands for, normalized so equal values compare equal: an address as CIDR (a host as a /32 or /128), an address range as <code>first-last</code> unless it is exactly one CIDR, a domain name in lower case, a service as <code>protocol/port</code> or <code>protocol/first-last</code> in lower case, or the protocol alone when it covers every port, and an ICMP service as <code>icmp/type</code> or <code>icmp/type/code</code> (<code>icmpv6</code> for IPv6), or the protocol alone for every ICMP type. A group lists the values of all its members, nested groups included, sorted and without repeats. Absent when any of the object's values could not be read, so a partial list never stands in for the whole.
+	// The addresses, names or services the object stands for, normalized so equal values compare equal: an address as CIDR (a host as a /32 or /128), an address range as <code>first-last</code> unless it is exactly one CIDR, a domain name in lower case, a service as <code>protocol/port</code> or <code>protocol/first-last</code> in lower case, or the protocol alone when it covers every port, and an ICMP service as <code>icmp/type</code> or <code>icmp/type/code</code> (<code>icmpv6</code> for IPv6), or the protocol alone for every ICMP type. A group lists the values of all its members, nested groups included, sorted and without repeats.
 	Values []string `json:"values,omitempty" url:"values,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -21168,6 +21171,13 @@ func (f *FirewallObject) GetDuplicates() []*ResourceDetails {
 		return nil
 	}
 	return f.Duplicates
+}
+
+func (f *FirewallObject) GetIsDuplicateSetRepresentative() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.IsDuplicateSetRepresentative
 }
 
 func (f *FirewallObject) GetIsSystem() *bool {
@@ -21273,6 +21283,13 @@ func (f *FirewallObject) SetDuplicateSetUid(duplicateSetUid *string) {
 func (f *FirewallObject) SetDuplicates(duplicates []*ResourceDetails) {
 	f.Duplicates = duplicates
 	f.require(firewallObjectFieldDuplicates)
+}
+
+// SetIsDuplicateSetRepresentative sets the IsDuplicateSetRepresentative field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallObject) SetIsDuplicateSetRepresentative(isDuplicateSetRepresentative *bool) {
+	f.IsDuplicateSetRepresentative = isDuplicateSetRepresentative
+	f.require(firewallObjectFieldIsDuplicateSetRepresentative)
 }
 
 // SetIsSystem sets the IsSystem field and marks it as non-optional;
