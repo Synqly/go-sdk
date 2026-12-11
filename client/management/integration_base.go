@@ -2,5 +2,98 @@
 
 package management
 
+import (
+	json "encoding/json"
+	fmt "fmt"
+	internal "github.com/synqly/go-sdk/v2/client/management/internal"
+	big "math/big"
+)
+
 // Unique identifier for this Integration
 type IntegrationId = Id
+
+// Param values for Engine API v2 operations, keyed by Engine API v2 operation ID (`query_log_events`, not a v1 ID such as `siem_query_events`) and then by param name, as in `{"operations": {"query_log_events": {"datasets": ["logs-*"]}}}`. A value replaces what a lower layer or the operation's default gives. It is either the value itself or `{"value": ..., "locked": true}`; a call can only narrow a locked value, for example to a subset of its list. A value no call could run with is refused with a 400 when it is saved.
+var (
+	paramValuesFieldOperations = big.NewInt(1 << 0)
+)
+
+type ParamValues struct {
+	// Param values keyed by Engine API v2 operation ID, then by param name.
+	Operations map[string]map[string]any `json:"operations,omitempty" url:"operations,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *ParamValues) GetOperations() map[string]map[string]any {
+	if p == nil {
+		return nil
+	}
+	return p.Operations
+}
+
+func (p *ParamValues) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *ParamValues) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetOperations sets the Operations field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ParamValues) SetOperations(operations map[string]map[string]any) {
+	p.Operations = operations
+	p.require(paramValuesFieldOperations)
+}
+
+func (p *ParamValues) UnmarshalJSON(data []byte) error {
+	type unmarshaler ParamValues
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = ParamValues(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = nil
+	return nil
+}
+
+func (p *ParamValues) MarshalJSON() ([]byte, error) {
+	type embed ParamValues
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *ParamValues) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
