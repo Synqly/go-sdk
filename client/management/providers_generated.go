@@ -27497,6 +27497,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/teams-notification-setup)
 	NotificationsTeams *NotificationsTeams
 	// Configuration for Huntress Managed Security Awareness Training as a security awareness provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/huntress-securityawareness-setup)
 	SecurityawarenessHuntress *SecurityAwarenessHuntress
 	// Configuration for KnowBe4 Security Awareness Training (KSAT) as a security awareness provider.
 	//
@@ -36341,6 +36343,8 @@ func (s SecureframeRegion) Ptr() *SecureframeRegion {
 }
 
 // Configuration for Huntress Managed Security Awareness Training as a security awareness provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/huntress-securityawareness-setup)
 var (
 	securityAwarenessHuntressFieldCredential = big.NewInt(1 << 0)
 	securityAwarenessHuntressFieldUrl        = big.NewInt(1 << 1)
