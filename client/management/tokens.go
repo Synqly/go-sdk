@@ -259,6 +259,7 @@ func (c *CreateIntegrationTokenResponse) String() string {
 var (
 	createMcpTokenRequestFieldTokenTtl = big.NewInt(1 << 0)
 	createMcpTokenRequestFieldScope    = big.NewInt(1 << 1)
+	createMcpTokenRequestFieldAgentId  = big.NewInt(1 << 2)
 )
 
 type CreateMcpTokenRequest struct {
@@ -267,6 +268,11 @@ type CreateMcpTokenRequest struct {
 	// Controls the tools that are available to the MCP server,
 	// and the APIs that can be accessed by the MCP server.
 	Scope *McpTokenScope `json:"scope" url:"scope"`
+	// Names the agent this token is issued to. Not interpreted by the API; signed
+	// into the token and into integration tokens minted with it, and recorded as `agent_id`
+	// on the Connector API audit events of requests made with those integration
+	// tokens. 1–128 characters from `A-Z a-z 0-9 . _ - : @ /`.
+	AgentId *string `json:"agent_id,omitempty" url:"agent_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -287,6 +293,13 @@ func (c *CreateMcpTokenRequest) GetScope() *McpTokenScope {
 		return nil
 	}
 	return c.Scope
+}
+
+func (c *CreateMcpTokenRequest) GetAgentId() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AgentId
 }
 
 func (c *CreateMcpTokenRequest) GetExtraProperties() map[string]interface{} {
@@ -315,6 +328,13 @@ func (c *CreateMcpTokenRequest) SetTokenTtl(tokenTtl *string) {
 func (c *CreateMcpTokenRequest) SetScope(scope *McpTokenScope) {
 	c.Scope = scope
 	c.require(createMcpTokenRequestFieldScope)
+}
+
+// SetAgentId sets the AgentId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateMcpTokenRequest) SetAgentId(agentId *string) {
+	c.AgentId = agentId
+	c.require(createMcpTokenRequestFieldAgentId)
 }
 
 func (c *CreateMcpTokenRequest) UnmarshalJSON(data []byte) error {

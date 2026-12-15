@@ -26,6 +26,7 @@ type ListAuditEventsRequest struct {
 	Order *string `json:"-" url:"order,omitempty"`
 	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/getting-started/management-api-filtering). Defaults to no filter.
 	// If used more than once, the queries are ANDed together.
+	// A filter on `agent_id`, `token_id`, `source` or `query` must be combined with a `created_at` range bounded on both sides and at most 24 hours wide, for example `created_at[gte]2026-11-05T00:00:00Z` and `created_at[lt]2026-11-06T00:00:00Z`; otherwise the request is refused with `400`.
 	Filter []*string `json:"-" url:"filter,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -76,32 +77,66 @@ var (
 	auditFieldMethod        = big.NewInt(1 << 5)
 	auditFieldPath          = big.NewInt(1 << 6)
 	auditFieldCode          = big.NewInt(1 << 7)
-	auditFieldBody          = big.NewInt(1 << 8)
-	auditFieldResponse      = big.NewInt(1 << 9)
-	auditFieldStatus        = big.NewInt(1 << 10)
-	auditFieldMemberId      = big.NewInt(1 << 11)
-	auditFieldAccountId     = big.NewInt(1 << 12)
-	auditFieldIntegrationId = big.NewInt(1 << 13)
-	auditFieldBridgeGroupId = big.NewInt(1 << 14)
+	auditFieldSource        = big.NewInt(1 << 8)
+	auditFieldBody          = big.NewInt(1 << 9)
+	auditFieldResponse      = big.NewInt(1 << 10)
+	auditFieldStatus        = big.NewInt(1 << 11)
+	auditFieldMemberId      = big.NewInt(1 << 12)
+	auditFieldAccountId     = big.NewInt(1 << 13)
+	auditFieldIntegrationId = big.NewInt(1 << 14)
+	auditFieldBridgeGroupId = big.NewInt(1 << 15)
+	auditFieldTokenId       = big.NewInt(1 << 16)
+	auditFieldAgentId       = big.NewInt(1 << 17)
+	auditFieldQuery         = big.NewInt(1 << 18)
 )
 
 type Audit struct {
 	Environment string `json:"environment" url:"environment"`
 	// Time when the API request occurred.
-	CreatedAt     time.Time      `json:"created_at" url:"created_at"`
-	RemoteAddr    string         `json:"remote_addr" url:"remote_addr"`
-	UserAgent     string         `json:"user_agent" url:"user_agent"`
-	AuditType     AuditType      `json:"audit_type" url:"audit_type"`
-	Method        HttpMethod     `json:"method" url:"method"`
-	Path          string         `json:"path" url:"path"`
-	Code          string         `json:"code" url:"code"`
-	Body          any            `json:"body,omitempty" url:"body,omitempty"`
-	Response      *string        `json:"response,omitempty" url:"response,omitempty"`
+	CreatedAt  time.Time  `json:"created_at" url:"created_at"`
+	RemoteAddr string     `json:"remote_addr" url:"remote_addr"`
+	UserAgent  string     `json:"user_agent" url:"user_agent"`
+	AuditType  AuditType  `json:"audit_type" url:"audit_type"`
+	Method     HttpMethod `json:"method" url:"method"`
+	Path       string     `json:"path" url:"path"`
+	// On an `API` event, the HTTP status of the response, or for an
+	// integration lifecycle event (an OAuth app install, consent or
+	// revocation) the event name, such as `integration.oauth_app.installed`.
+	// Management events record successful changes and refused requests
+	// (`401`, `402`, `403`, and any failed logon); Connector API events
+	// record every request. On an `ALARM` or `ERROR` event, the alarm state
+	// or the subsystem that raised it.
+	Code string `json:"code" url:"code"`
+	// `connector` for an event the Connector API recorded: a request, or an
+	// alarm raised while serving one. `management` for every other event.
+	Source AuditSource `json:"source" url:"source"`
+	// On a management `API` event, the request body, with credentials
+	// redacted, or for an integration lifecycle event the event's details;
+	// not set on a Connector API request event. On an `ALARM` or `ERROR`
+	// event, the alarm details.
+	Body     any     `json:"body,omitempty" url:"body,omitempty"`
+	Response *string `json:"response,omitempty" url:"response,omitempty"`
+	// On a logon or password-change event, the outcome when it was not a
+	// success: `failure`, `locked`, `disabled`, `expired` or `invited`.
 	Status        *string        `json:"status,omitempty" url:"status,omitempty"`
 	MemberId      *MemberId      `json:"member_id,omitempty" url:"member_id,omitempty"`
 	AccountId     *AccountId     `json:"account_id,omitempty" url:"account_id,omitempty"`
 	IntegrationId *IntegrationId `json:"integration_id,omitempty" url:"integration_id,omitempty"`
 	BridgeGroupId *BridgeGroupId `json:"bridge_group_id,omitempty" url:"bridge_group_id,omitempty"`
+	// On a Connector API event, the token that minted the integration token
+	// behind the request: an API token's ID as listed by `GET /v1/tokens`, a
+	// member session's refresh token ID, or an MCP token's ID (`permissions.id`
+	// in its mint response). On an alarm about a token, that token's ID. Not
+	// set on management API request events.
+	TokenId *string `json:"token_id,omitempty" url:"token_id,omitempty"`
+	// Set on Connector API events only. The `agent_id` the MCP token behind the
+	// request was created with, when one was given.
+	AgentId *string `json:"agent_id,omitempty" url:"agent_id,omitempty"`
+	// Set on Connector API events only. The request's URL query string (its
+	// filter and limit), up to 2 KiB, with the value of `cursor` removed so
+	// only its name remains. Connector API request and response bodies are
+	// not recorded.
+	Query *string `json:"query,omitempty" url:"query,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -166,6 +201,13 @@ func (a *Audit) GetCode() string {
 	return a.Code
 }
 
+func (a *Audit) GetSource() AuditSource {
+	if a == nil {
+		return ""
+	}
+	return a.Source
+}
+
 func (a *Audit) GetBody() any {
 	if a == nil {
 		return nil
@@ -213,6 +255,27 @@ func (a *Audit) GetBridgeGroupId() *BridgeGroupId {
 		return nil
 	}
 	return a.BridgeGroupId
+}
+
+func (a *Audit) GetTokenId() *string {
+	if a == nil {
+		return nil
+	}
+	return a.TokenId
+}
+
+func (a *Audit) GetAgentId() *string {
+	if a == nil {
+		return nil
+	}
+	return a.AgentId
+}
+
+func (a *Audit) GetQuery() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Query
 }
 
 func (a *Audit) GetExtraProperties() map[string]interface{} {
@@ -285,6 +348,13 @@ func (a *Audit) SetCode(code string) {
 	a.require(auditFieldCode)
 }
 
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *Audit) SetSource(source AuditSource) {
+	a.Source = source
+	a.require(auditFieldSource)
+}
+
 // SetBody sets the Body field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (a *Audit) SetBody(body any) {
@@ -332,6 +402,27 @@ func (a *Audit) SetIntegrationId(integrationId *IntegrationId) {
 func (a *Audit) SetBridgeGroupId(bridgeGroupId *BridgeGroupId) {
 	a.BridgeGroupId = bridgeGroupId
 	a.require(auditFieldBridgeGroupId)
+}
+
+// SetTokenId sets the TokenId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *Audit) SetTokenId(tokenId *string) {
+	a.TokenId = tokenId
+	a.require(auditFieldTokenId)
+}
+
+// SetAgentId sets the AgentId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *Audit) SetAgentId(agentId *string) {
+	a.AgentId = agentId
+	a.require(auditFieldAgentId)
+}
+
+// SetQuery sets the Query field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *Audit) SetQuery(query *string) {
+	a.Query = query
+	a.require(auditFieldQuery)
 }
 
 func (a *Audit) UnmarshalJSON(data []byte) error {
@@ -382,6 +473,28 @@ func (a *Audit) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", a)
+}
+
+type AuditSource string
+
+const (
+	AuditSourceConnector  AuditSource = "connector"
+	AuditSourceManagement AuditSource = "management"
+)
+
+func NewAuditSourceFromString(s string) (AuditSource, error) {
+	switch s {
+	case "connector":
+		return AuditSourceConnector, nil
+	case "management":
+		return AuditSourceManagement, nil
+	}
+	var t AuditSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AuditSource) Ptr() *AuditSource {
+	return &a
 }
 
 type AuditType string

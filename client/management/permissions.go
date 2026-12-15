@@ -19,6 +19,7 @@ var (
 	permissionFieldOrganizationId     = big.NewInt(1 << 6)
 	permissionFieldRootOrganizationId = big.NewInt(1 << 7)
 	permissionFieldMemberId           = big.NewInt(1 << 8)
+	permissionFieldAgentId            = big.NewInt(1 << 9)
 )
 
 type Permission struct {
@@ -32,7 +33,8 @@ type Permission struct {
 	ResourceType string `json:"resource_type" url:"resource_type"`
 	// Token parentId
 	ParentId Id `json:"parent_id" url:"parent_id"`
-	// Token Id
+	// Token Id. For an MCP token, the ID recorded as `token_id` on the Connector
+	// API audit events of requests made with integration tokens it mints.
 	Id Id `json:"id" url:"id"`
 	// Token organizationId
 	OrganizationId Id `json:"organization_id" url:"organization_id"`
@@ -40,6 +42,9 @@ type Permission struct {
 	RootOrganizationId *Id `json:"root_organization_id,omitempty" url:"root_organization_id,omitempty"`
 	// Token memberId
 	MemberId Id `json:"member_id" url:"member_id"`
+	// The `agent_id` the MCP token was created with, on that MCP token and on
+	// integration tokens minted with it.
+	AgentId *string `json:"agent_id,omitempty" url:"agent_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -109,6 +114,13 @@ func (p *Permission) GetMemberId() Id {
 		return ""
 	}
 	return p.MemberId
+}
+
+func (p *Permission) GetAgentId() *string {
+	if p == nil {
+		return nil
+	}
+	return p.AgentId
 }
 
 func (p *Permission) GetExtraProperties() map[string]interface{} {
@@ -186,6 +198,13 @@ func (p *Permission) SetRootOrganizationId(rootOrganizationId *Id) {
 func (p *Permission) SetMemberId(memberId Id) {
 	p.MemberId = memberId
 	p.require(permissionFieldMemberId)
+}
+
+// SetAgentId sets the AgentId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Permission) SetAgentId(agentId *string) {
+	p.AgentId = agentId
+	p.require(permissionFieldAgentId)
 }
 
 func (p *Permission) UnmarshalJSON(data []byte) error {
