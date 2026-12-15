@@ -35461,6 +35461,7 @@ type SiemSentinel struct {
 	Credential *SentinelCredential `json:"credential" url:"credential"`
 	// The default tables to use for queries. Supply this value if you would like to a subset of the default tables or non-ASIM data tables with Sentinel/Log Analytics queries.
 	// If more than one table is specified, a union operator will join them to query all of the tables at once. Supply a single value with `*` if you would like to query all tables without the normalizing ASIM transformations.
+	// When `SigninLogs`, `AADNonInteractiveUserSignInLogs` or `SecurityEvent` is listed, its sign-ins return as Authentication events, read through Microsoft's ASIM Authentication parser. Other `SecurityEvent` events are read from the table as they are.
 	// **Note** that a single `*` entry will map to a `union *` query. Relying heavily on these queries is generally discouraged by Sentinel because they are slower and more resource intensive.
 	DefaultTables []string `json:"default_tables,omitempty" url:"default_tables,omitempty"`
 	// Either the logs ingestion API url for you Data Collection Rule or your Data Collection Endpoint URL. This value must be supplied to ingest data into Microsoft Sentinel. This should look something like https://mydcr-xxx-westus2.logs.z1.ingest.monitor.azure.com
