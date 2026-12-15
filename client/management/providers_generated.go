@@ -18527,6 +18527,143 @@ func (h *HuntressCredential) validate() error {
 	return nil
 }
 
+type HuntressSecurityAwarenessCredential struct {
+	Type string
+	// OAuth 2.0 credentials used for accessing the Huntress Managed Security Awareness Training API.
+	OAuthClient *OAuthClientCredential
+	// Reference to existing Client Credentials.
+	OAuthClientId OAuthClientCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (h *HuntressSecurityAwarenessCredential) GetType() string {
+	if h == nil {
+		return ""
+	}
+	return h.Type
+}
+
+func (h *HuntressSecurityAwarenessCredential) GetOAuthClient() *OAuthClientCredential {
+	if h == nil {
+		return nil
+	}
+	return h.OAuthClient
+}
+
+func (h *HuntressSecurityAwarenessCredential) GetOAuthClientId() OAuthClientCredentialId {
+	if h == nil {
+		return ""
+	}
+	return h.OAuthClientId
+}
+
+func (h *HuntressSecurityAwarenessCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	h.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", h)
+	}
+	switch unmarshaler.Type {
+	case "o_auth_client":
+		value := new(OAuthClientCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		h.OAuthClient = value
+	case "o_auth_client_id":
+		var valueUnmarshaler struct {
+			OAuthClientId OAuthClientCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		h.OAuthClientId = valueUnmarshaler.OAuthClientId
+	}
+	h.rawJSON = nil
+	return nil
+}
+
+func (h HuntressSecurityAwarenessCredential) MarshalJSON() ([]byte, error) {
+	if err := h.validate(); err != nil {
+		return nil, err
+	}
+	if h.OAuthClient != nil {
+		return internal.MarshalJSONWithExtraProperty(h.OAuthClient, "type", "o_auth_client")
+	}
+	if h.OAuthClientId != "" {
+		var marshaler = struct {
+			Type          string                  `json:"type"`
+			OAuthClientId OAuthClientCredentialId `json:"value"`
+		}{
+			Type:          "o_auth_client_id",
+			OAuthClientId: h.OAuthClientId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(h.rawJSON) > 0 {
+		return h.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", h)
+}
+
+type HuntressSecurityAwarenessCredentialVisitor interface {
+	VisitOAuthClient(*OAuthClientCredential) error
+	VisitOAuthClientId(OAuthClientCredentialId) error
+}
+
+func (h *HuntressSecurityAwarenessCredential) Accept(visitor HuntressSecurityAwarenessCredentialVisitor) error {
+	if h.OAuthClient != nil {
+		return visitor.VisitOAuthClient(h.OAuthClient)
+	}
+	if h.OAuthClientId != "" {
+		return visitor.VisitOAuthClientId(h.OAuthClientId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", h)
+}
+
+func (h *HuntressSecurityAwarenessCredential) validate() error {
+	if h == nil {
+		return fmt.Errorf("type %T is nil", h)
+	}
+	var fields []string
+	if h.OAuthClient != nil {
+		fields = append(fields, "o_auth_client")
+	}
+	if h.OAuthClientId != "" {
+		fields = append(fields, "o_auth_client_id")
+	}
+	if len(fields) == 0 {
+		if h.Type != "" {
+			if len(h.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", h, h.Type)
+		}
+		return fmt.Errorf("type %T is empty", h)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", h, fields)
+	}
+	if h.Type != "" {
+		field := fields[0]
+		if h.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				h,
+				h.Type,
+				h,
+			)
+		}
+	}
+	return nil
+}
+
 type IdentityCrowdStrikeDataset string
 
 const (
@@ -27359,6 +27496,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/teams-notification-setup)
 	NotificationsTeams *NotificationsTeams
+	// Configuration for Huntress Managed Security Awareness Training as a security awareness provider.
+	SecurityawarenessHuntress *SecurityAwarenessHuntress
 	// Configuration for KnowBe4 Security Awareness Training (KSAT) as a security awareness provider.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/knowbe4-securityawareness-setup)
@@ -28477,6 +28616,13 @@ func (p *ProviderConfig) GetNotificationsTeams() *NotificationsTeams {
 		return nil
 	}
 	return p.NotificationsTeams
+}
+
+func (p *ProviderConfig) GetSecurityawarenessHuntress() *SecurityAwarenessHuntress {
+	if p == nil {
+		return nil
+	}
+	return p.SecurityawarenessHuntress
 }
 
 func (p *ProviderConfig) GetSecurityawarenessKnowbe4() *SecurityAwarenessKnowBe4 {
@@ -29804,6 +29950,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.NotificationsTeams = value
+	case "securityawareness_huntress":
+		value := new(SecurityAwarenessHuntress)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.SecurityawarenessHuntress = value
 	case "securityawareness_knowbe4":
 		value := new(SecurityAwarenessKnowBe4)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30692,6 +30844,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.NotificationsTeams != nil {
 		return internal.MarshalJSONWithExtraProperty(p.NotificationsTeams, "type", "notifications_teams")
 	}
+	if p.SecurityawarenessHuntress != nil {
+		return internal.MarshalJSONWithExtraProperty(p.SecurityawarenessHuntress, "type", "securityawareness_huntress")
+	}
 	if p.SecurityawarenessKnowbe4 != nil {
 		return internal.MarshalJSONWithExtraProperty(p.SecurityawarenessKnowbe4, "type", "securityawareness_knowbe4")
 	}
@@ -31081,6 +31236,7 @@ type ProviderConfigVisitor interface {
 	VisitNotificationsSlack(*NotificationsSlack) error
 	VisitNotificationsSlackWebhook(*NotificationsSlackWebhook) error
 	VisitNotificationsTeams(*NotificationsTeams) error
+	VisitSecurityawarenessHuntress(*SecurityAwarenessHuntress) error
 	VisitSecurityawarenessKnowbe4(*SecurityAwarenessKnowBe4) error
 	VisitSecurityawarenessMimecastCloudGateway(*SecurityAwarenessMimecastCloudGateway) error
 	VisitSiemAmazonSecurityLake(*SiemAmazonSecurityLake) error
@@ -31517,6 +31673,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.NotificationsTeams != nil {
 		return visitor.VisitNotificationsTeams(p.NotificationsTeams)
+	}
+	if p.SecurityawarenessHuntress != nil {
+		return visitor.VisitSecurityawarenessHuntress(p.SecurityawarenessHuntress)
 	}
 	if p.SecurityawarenessKnowbe4 != nil {
 		return visitor.VisitSecurityawarenessKnowbe4(p.SecurityawarenessKnowbe4)
@@ -32138,6 +32297,9 @@ func (p *ProviderConfig) validate() error {
 	if p.NotificationsTeams != nil {
 		fields = append(fields, "notifications_teams")
 	}
+	if p.SecurityawarenessHuntress != nil {
+		fields = append(fields, "securityawareness_huntress")
+	}
 	if p.SecurityawarenessKnowbe4 != nil {
 		fields = append(fields, "securityawareness_knowbe4")
 	}
@@ -32665,6 +32827,8 @@ const (
 	ProviderConfigIdNotificationsSlack ProviderConfigId = "notifications_slack"
 	// Microsoft Teams
 	ProviderConfigIdNotificationsTeams ProviderConfigId = "notifications_teams"
+	// Huntress Managed Security Awareness Training
+	ProviderConfigIdSecurityAwarenessHuntress ProviderConfigId = "securityawareness_huntress"
 	// KnowBe4 Security Awareness Training (KSAT)
 	ProviderConfigIdSecurityAwarenessKnowBe4 ProviderConfigId = "securityawareness_knowbe4"
 	// Mimecast Cloud Gateway
@@ -33079,6 +33243,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdNotificationsSlack, nil
 	case "notifications_teams":
 		return ProviderConfigIdNotificationsTeams, nil
+	case "securityawareness_huntress":
+		return ProviderConfigIdSecurityAwarenessHuntress, nil
 	case "securityawareness_knowbe4":
 		return ProviderConfigIdSecurityAwarenessKnowBe4, nil
 	case "securityawareness_mimecast_cloud_gateway":
@@ -36171,6 +36337,108 @@ func NewSecureframeRegionFromString(s string) (SecureframeRegion, error) {
 
 func (s SecureframeRegion) Ptr() *SecureframeRegion {
 	return &s
+}
+
+// Configuration for Huntress Managed Security Awareness Training as a security awareness provider.
+var (
+	securityAwarenessHuntressFieldCredential = big.NewInt(1 << 0)
+	securityAwarenessHuntressFieldUrl        = big.NewInt(1 << 1)
+)
+
+type SecurityAwarenessHuntress struct {
+	Credential *HuntressSecurityAwarenessCredential `json:"credential" url:"credential"`
+	// The base URL of the Huntress Managed Security Awareness Training API.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SecurityAwarenessHuntress) GetCredential() *HuntressSecurityAwarenessCredential {
+	if s == nil {
+		return nil
+	}
+	return s.Credential
+}
+
+func (s *SecurityAwarenessHuntress) GetUrl() string {
+	if s == nil {
+		return ""
+	}
+	return s.Url
+}
+
+func (s *SecurityAwarenessHuntress) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SecurityAwarenessHuntress) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SecurityAwarenessHuntress) SetCredential(credential *HuntressSecurityAwarenessCredential) {
+	s.Credential = credential
+	s.require(securityAwarenessHuntressFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SecurityAwarenessHuntress) SetUrl(url string) {
+	s.Url = url
+	s.require(securityAwarenessHuntressFieldUrl)
+}
+
+func (s *SecurityAwarenessHuntress) UnmarshalJSON(data []byte) error {
+	type unmarshaler SecurityAwarenessHuntress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SecurityAwarenessHuntress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = nil
+	return nil
+}
+
+func (s *SecurityAwarenessHuntress) MarshalJSON() ([]byte, error) {
+	type embed SecurityAwarenessHuntress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SecurityAwarenessHuntress) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 // Configuration for KnowBe4 Security Awareness Training (KSAT) as a security awareness provider.
