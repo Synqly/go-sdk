@@ -5503,7 +5503,7 @@ type QueryPoliciesResponse struct {
 	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
 	// Cursor to use to retrieve the next page of results
 	Cursor string `json:"cursor" url:"cursor"`
-	// List of policy findings that match the query, one per scope at the requested level of the policy tree.
+	// Compliance findings that match the query, one per policy, policy scope, or recommended control. See the provider's `resource.type` documentation for the supported result types.
 	Result []*compliancefinding.ComplianceFinding `json:"result" url:"result"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
