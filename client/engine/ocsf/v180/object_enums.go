@@ -1892,6 +1892,18 @@ const PhishingSimulation_Type_Unknown PhishingSimulationTypeId = 0
 // Other. The type is not mapped. See the <code>type</code> attribute, which contains a data source specific value.
 const PhishingSimulation_Type_Other PhishingSimulationTypeId = 99
 
+// PolicyModeId Values
+// Mode ID. The normalized indication of whether the policy blocks what it matches or only reports it. Absent when the policy has no such mode.
+
+// Unknown. The mode is unknown.
+const Policy_Mode_Unknown PolicyModeId = 0
+// Detect. Matches are reported but not blocked.
+const Policy_Mode_Detect PolicyModeId = 1
+// Prevent. Matches are blocked.
+const Policy_Mode_Prevent PolicyModeId = 2
+// Other. The mode is not mapped. See the <code>mode</code> attribute, which contains a data source specific value.
+const Policy_Mode_Other PolicyModeId = 99
+
 // PrincipalTypeId Values
 // Type ID. The normalized identifier of the principal type.
 

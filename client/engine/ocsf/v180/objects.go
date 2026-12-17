@@ -21611,8 +21611,8 @@ type FirewallRule struct {
 	DirectionId *FirewallRuleDirectionId `json:"direction_id,omitempty" url:"direction_id,omitempty"`
 	// The destination IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its destination by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	DstIpRanges []Subnet `json:"dst_ip_ranges,omitempty" url:"dst_ip_ranges,omitempty"`
-	// The names of the network zones a rule matches traffic leaving through. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
-	DstZones []string `json:"dst_zones,omitempty" url:"dst_zones,omitempty"`
+	// The network zones a rule matches traffic leaving through. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
+	DstZones []*NetworkZone `json:"dst_zones,omitempty" url:"dst_zones,omitempty"`
 	// The rule response time duration, usually used for challenge completion time.
 	Duration *int `json:"duration,omitempty" url:"duration,omitempty"`
 	// The rule's priority within the policy or rule set it belongs to; lower values are evaluated first.
@@ -21639,8 +21639,8 @@ type FirewallRule struct {
 	Sensitivity *string `json:"sensitivity,omitempty" url:"sensitivity,omitempty"`
 	// The source IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its source by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	SrcIpRanges []Subnet `json:"src_ip_ranges,omitempty" url:"src_ip_ranges,omitempty"`
-	// The names of the network zones a rule matches traffic arriving from. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
-	SrcZones []string `json:"src_zones,omitempty" url:"src_zones,omitempty"`
+	// The network zones a rule matches traffic arriving from. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
+	SrcZones []*NetworkZone `json:"src_zones,omitempty" url:"src_zones,omitempty"`
 	// The rule type.
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
 	// The unique identifier of the rule that generated the event.
@@ -21713,7 +21713,7 @@ func (f *FirewallRule) GetDstIpRanges() []Subnet {
 	return f.DstIpRanges
 }
 
-func (f *FirewallRule) GetDstZones() []string {
+func (f *FirewallRule) GetDstZones() []*NetworkZone {
 	if f == nil {
 		return nil
 	}
@@ -21811,7 +21811,7 @@ func (f *FirewallRule) GetSrcIpRanges() []Subnet {
 	return f.SrcIpRanges
 }
 
-func (f *FirewallRule) GetSrcZones() []string {
+func (f *FirewallRule) GetSrcZones() []*NetworkZone {
 	if f == nil {
 		return nil
 	}
@@ -21918,7 +21918,7 @@ func (f *FirewallRule) SetDstIpRanges(dstIpRanges []Subnet) {
 
 // SetDstZones sets the DstZones field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (f *FirewallRule) SetDstZones(dstZones []string) {
+func (f *FirewallRule) SetDstZones(dstZones []*NetworkZone) {
 	f.DstZones = dstZones
 	f.require(firewallRuleFieldDstZones)
 }
@@ -22016,7 +22016,7 @@ func (f *FirewallRule) SetSrcIpRanges(srcIpRanges []Subnet) {
 
 // SetSrcZones sets the SrcZones field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (f *FirewallRule) SetSrcZones(srcZones []string) {
+func (f *FirewallRule) SetSrcZones(srcZones []*NetworkZone) {
 	f.SrcZones = srcZones
 	f.require(firewallRuleFieldSrcZones)
 }
@@ -32609,6 +32609,109 @@ func (n *NetworkTraffic) String() string {
 	return fmt.Sprintf("%#v", n)
 }
 
+// A named part of a network that firewall rules match traffic by, such as a group of a firewall's interfaces.
+var (
+	networkZoneFieldName = big.NewInt(1 << 0)
+	networkZoneFieldUid  = big.NewInt(1 << 1)
+)
+
+type NetworkZone struct {
+	// The name of the zone.
+	Name string `json:"name" url:"name"`
+	// The unique identifier of the zone. Absent when the source identifies zones by name alone.
+	Uid *string `json:"uid,omitempty" url:"uid,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NetworkZone) GetName() string {
+	if n == nil {
+		return ""
+	}
+	return n.Name
+}
+
+func (n *NetworkZone) GetUid() *string {
+	if n == nil {
+		return nil
+	}
+	return n.Uid
+}
+
+func (n *NetworkZone) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NetworkZone) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkZone) SetName(name string) {
+	n.Name = name
+	n.require(networkZoneFieldName)
+}
+
+// SetUid sets the Uid field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkZone) SetUid(uid *string) {
+	n.Uid = uid
+	n.require(networkZoneFieldUid)
+}
+
+func (n *NetworkZone) UnmarshalJSON(data []byte) error {
+	type unmarshaler NetworkZone
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NetworkZone(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = nil
+	return nil
+}
+
+func (n *NetworkZone) MarshalJSON() ([]byte, error) {
+	type embed NetworkZone
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NetworkZone) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
 // Represents a node or a vertex in a graph structure.
 var (
 	nodeFieldData = big.NewInt(1 << 0)
@@ -36697,10 +36800,12 @@ var (
 	policyFieldDesc      = big.NewInt(1 << 1)
 	policyFieldGroup     = big.NewInt(1 << 2)
 	policyFieldIsApplied = big.NewInt(1 << 3)
-	policyFieldName      = big.NewInt(1 << 4)
-	policyFieldType      = big.NewInt(1 << 5)
-	policyFieldUid       = big.NewInt(1 << 6)
-	policyFieldVersion   = big.NewInt(1 << 7)
+	policyFieldMode      = big.NewInt(1 << 4)
+	policyFieldModeId    = big.NewInt(1 << 5)
+	policyFieldName      = big.NewInt(1 << 6)
+	policyFieldType      = big.NewInt(1 << 7)
+	policyFieldUid       = big.NewInt(1 << 8)
+	policyFieldVersion   = big.NewInt(1 << 9)
 )
 
 type Policy struct {
@@ -36712,6 +36817,10 @@ type Policy struct {
 	Group *Group `json:"group,omitempty" url:"group,omitempty"`
 	// A determination if the content of a policy was applied to a target or request, or not.
 	IsApplied *bool `json:"is_applied,omitempty" url:"is_applied,omitempty"`
+	// Whether the policy blocks what it matches or only reports it, normalized to the caption of <code>mode_id</code>. In the case of <code>Other</code>, it is defined by the source.
+	Mode *string `json:"mode,omitempty" url:"mode,omitempty"`
+	// The normalized indication of whether the policy blocks what it matches or only reports it. Absent when the policy has no such mode.
+	ModeId *PolicyModeId `json:"mode_id,omitempty" url:"mode_id,omitempty"`
 	// The policy name. For example: <code>AdministratorAccess Policy</code>.
 	Name *string `json:"name,omitempty" url:"name,omitempty"`
 	// The policy type. For example: <code>Identity Policy, Resource Policy, Service Control Policy, etc.</code>.
@@ -36754,6 +36863,20 @@ func (p *Policy) GetIsApplied() *bool {
 		return nil
 	}
 	return p.IsApplied
+}
+
+func (p *Policy) GetMode() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Mode
+}
+
+func (p *Policy) GetModeId() *PolicyModeId {
+	if p == nil {
+		return nil
+	}
+	return p.ModeId
 }
 
 func (p *Policy) GetName() *string {
@@ -36826,6 +36949,20 @@ func (p *Policy) SetIsApplied(isApplied *bool) {
 	p.require(policyFieldIsApplied)
 }
 
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetMode(mode *string) {
+	p.Mode = mode
+	p.require(policyFieldMode)
+}
+
+// SetModeId sets the ModeId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetModeId(modeId *PolicyModeId) {
+	p.ModeId = modeId
+	p.require(policyFieldModeId)
+}
+
 // SetName sets the Name field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *Policy) SetName(name *string) {
@@ -36895,6 +37032,13 @@ func (p *Policy) String() string {
 	}
 	return fmt.Sprintf("%#v", p)
 }
+
+// PolicyModeId is an enum, and the following values are allowed.
+// 0 - Unknown: The mode is unknown.
+// 1 - Detect: Matches are reported but not blocked.
+// 2 - Prevent: Matches are blocked.
+// 99 - Other: The mode is not mapped. See the <code>mode</code> attribute, which contains a data source specific value.
+type PolicyModeId = int
 
 // The Port Information object describes a port and its associated protocol details.
 var (
