@@ -128,7 +128,7 @@ func (c *Client) QueryFirewallRules(
 // named by `target_uid`, and returns the rules created as Query Firewall Rules would.
 func (c *Client) CreateFirewallRule(
     ctx context.Context,
-    request *engine.CreateFirewallRuleRequest,
+    request *engine.CreateFirewallRuleRequestInput,
     opts ...option.RequestOption,
 ) (*engine.CreateFirewallRuleResponse, error){
     response, err := c.WithRawResponse.CreateFirewallRule(

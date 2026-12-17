@@ -280,7 +280,7 @@ func (r *RawClient) QueryFirewallRules(
 
 func (r *RawClient) CreateFirewallRule(
     ctx context.Context,
-    request *engine.CreateFirewallRuleRequest,
+    request *engine.CreateFirewallRuleRequestInput,
     opts ...option.RequestOption,
 ) (*core.Response[*engine.CreateFirewallRuleResponse], error){
     options := core.NewRequestOptions(opts...)
@@ -290,6 +290,13 @@ func (r *RawClient) CreateFirewallRule(
         "https://api.synqly.com",
     )
     endpointURL := baseURL + "/v1/network-security/firewall-rules"
+    queryParams, err := internal.QueryValues(request)
+    if err != nil {
+        return nil, err
+    }
+    if len(queryParams) > 0 {
+        endpointURL += "?" + queryParams.Encode()
+    }
     headers := internal.MergeHeaders(
         r.options.ToHeader(),
         options.ToHeader(),

@@ -14,6 +14,46 @@ import (
 )
 
 var (
+	createFirewallRuleRequestInputFieldMeta = big.NewInt(1 << 0)
+)
+
+type CreateFirewallRuleRequestInput struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string                  `json:"-" url:"meta,omitempty"`
+	Body *CreateFirewallRuleRequest `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateFirewallRuleRequestInput) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFirewallRuleRequestInput) SetMeta(meta []*string) {
+	c.Meta = meta
+	c.require(createFirewallRuleRequestInputFieldMeta)
+}
+
+func (c *CreateFirewallRuleRequestInput) UnmarshalJSON(data []byte) error {
+	body := new(CreateFirewallRuleRequest)
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	c.Body = body
+	return nil
+}
+
+func (c *CreateFirewallRuleRequestInput) MarshalJSON() ([]byte, error) {
+	return json.Marshal(c.Body)
+}
+
+var (
 	deleteFirewallRulesRequestFieldMeta = big.NewInt(1 << 0)
 	deleteFirewallRulesRequestFieldIds  = big.NewInt(1 << 1)
 )
