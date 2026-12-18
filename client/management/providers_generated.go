@@ -13830,10 +13830,13 @@ func (e *EmailSecurityExchangeOnline) String() string {
 }
 
 // Configuration for Ironscales as an email security provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ironscales-emailsecurity-setup)
 var (
 	emailSecurityIronscalesFieldCompanyId  = big.NewInt(1 << 0)
 	emailSecurityIronscalesFieldCredential = big.NewInt(1 << 1)
 	emailSecurityIronscalesFieldRegion     = big.NewInt(1 << 2)
+	emailSecurityIronscalesFieldUrl        = big.NewInt(1 << 3)
 )
 
 type EmailSecurityIronscales struct {
@@ -13843,6 +13846,8 @@ type EmailSecurityIronscales struct {
 	Credential *IronscalesCredential `json:"credential" url:"credential"`
 	// Region of the Ironscales portal.
 	Region IronscalesRegion `json:"region" url:"region"`
+	// Base URL override. Must be an https host under ironscales.com. When set, it replaces the base URL the region selects; region is still required.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -13870,6 +13875,13 @@ func (e *EmailSecurityIronscales) GetRegion() IronscalesRegion {
 		return ""
 	}
 	return e.Region
+}
+
+func (e *EmailSecurityIronscales) GetUrl() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Url
 }
 
 func (e *EmailSecurityIronscales) GetExtraProperties() map[string]interface{} {
@@ -13905,6 +13917,13 @@ func (e *EmailSecurityIronscales) SetCredential(credential *IronscalesCredential
 func (e *EmailSecurityIronscales) SetRegion(region IronscalesRegion) {
 	e.Region = region
 	e.require(emailSecurityIronscalesFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityIronscales) SetUrl(url *string) {
+	e.Url = url
+	e.require(emailSecurityIronscalesFieldUrl)
 }
 
 func (e *EmailSecurityIronscales) UnmarshalJSON(data []byte) error {
@@ -27348,6 +27367,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/exchange-online-setup)
 	EmailsecurityExchangeOnline *EmailSecurityExchangeOnline
 	// Configuration for Ironscales as an email security provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ironscales-emailsecurity-setup)
 	EmailsecurityIronscales *EmailSecurityIronscales
 	// Configuration for Mimecast Cloud Gateway as an email security provider.
 	//
