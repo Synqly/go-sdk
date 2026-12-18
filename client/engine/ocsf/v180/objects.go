@@ -15692,36 +15692,37 @@ var (
 	emailFieldAttachmentCount  = big.NewInt(1 << 0)
 	emailFieldBcc              = big.NewInt(1 << 1)
 	emailFieldBccMailboxes     = big.NewInt(1 << 2)
-	emailFieldCc               = big.NewInt(1 << 3)
-	emailFieldCcMailboxes      = big.NewInt(1 << 4)
-	emailFieldDeliveredTo      = big.NewInt(1 << 5)
-	emailFieldDeliveredToList  = big.NewInt(1 << 6)
-	emailFieldFiles            = big.NewInt(1 << 7)
-	emailFieldFrom             = big.NewInt(1 << 8)
-	emailFieldFromList         = big.NewInt(1 << 9)
-	emailFieldFromMailbox      = big.NewInt(1 << 10)
-	emailFieldFromMailboxes    = big.NewInt(1 << 11)
-	emailFieldHttpHeaders      = big.NewInt(1 << 12)
-	emailFieldIsDelivered      = big.NewInt(1 << 13)
-	emailFieldIsRead           = big.NewInt(1 << 14)
-	emailFieldMessageUid       = big.NewInt(1 << 15)
-	emailFieldRawHeader        = big.NewInt(1 << 16)
-	emailFieldReplyTo          = big.NewInt(1 << 17)
-	emailFieldReplyToList      = big.NewInt(1 << 18)
-	emailFieldReplyToMailboxes = big.NewInt(1 << 19)
-	emailFieldReturnPath       = big.NewInt(1 << 20)
-	emailFieldSender           = big.NewInt(1 << 21)
-	emailFieldSenderMailbox    = big.NewInt(1 << 22)
-	emailFieldSize             = big.NewInt(1 << 23)
-	emailFieldSmtpFrom         = big.NewInt(1 << 24)
-	emailFieldSmtpTo           = big.NewInt(1 << 25)
-	emailFieldSubject          = big.NewInt(1 << 26)
-	emailFieldTo               = big.NewInt(1 << 27)
-	emailFieldToMailboxes      = big.NewInt(1 << 28)
-	emailFieldUid              = big.NewInt(1 << 29)
-	emailFieldUrlCount         = big.NewInt(1 << 30)
-	emailFieldUrls             = big.NewInt(1 << 31)
-	emailFieldXOriginatingIp   = big.NewInt(1 << 32)
+	emailFieldBody             = big.NewInt(1 << 3)
+	emailFieldCc               = big.NewInt(1 << 4)
+	emailFieldCcMailboxes      = big.NewInt(1 << 5)
+	emailFieldDeliveredTo      = big.NewInt(1 << 6)
+	emailFieldDeliveredToList  = big.NewInt(1 << 7)
+	emailFieldFiles            = big.NewInt(1 << 8)
+	emailFieldFrom             = big.NewInt(1 << 9)
+	emailFieldFromList         = big.NewInt(1 << 10)
+	emailFieldFromMailbox      = big.NewInt(1 << 11)
+	emailFieldFromMailboxes    = big.NewInt(1 << 12)
+	emailFieldHttpHeaders      = big.NewInt(1 << 13)
+	emailFieldIsDelivered      = big.NewInt(1 << 14)
+	emailFieldIsRead           = big.NewInt(1 << 15)
+	emailFieldMessageUid       = big.NewInt(1 << 16)
+	emailFieldRawHeader        = big.NewInt(1 << 17)
+	emailFieldReplyTo          = big.NewInt(1 << 18)
+	emailFieldReplyToList      = big.NewInt(1 << 19)
+	emailFieldReplyToMailboxes = big.NewInt(1 << 20)
+	emailFieldReturnPath       = big.NewInt(1 << 21)
+	emailFieldSender           = big.NewInt(1 << 22)
+	emailFieldSenderMailbox    = big.NewInt(1 << 23)
+	emailFieldSize             = big.NewInt(1 << 24)
+	emailFieldSmtpFrom         = big.NewInt(1 << 25)
+	emailFieldSmtpTo           = big.NewInt(1 << 26)
+	emailFieldSubject          = big.NewInt(1 << 27)
+	emailFieldTo               = big.NewInt(1 << 28)
+	emailFieldToMailboxes      = big.NewInt(1 << 29)
+	emailFieldUid              = big.NewInt(1 << 30)
+	emailFieldUrlCount         = big.NewInt(1 << 31)
+	emailFieldUrls             = big.NewInt(1 << 32)
+	emailFieldXOriginatingIp   = big.NewInt(1 << 33)
 )
 
 type Email struct {
@@ -15731,6 +15732,8 @@ type Email struct {
 	Bcc []EmailAddress `json:"bcc,omitempty" url:"bcc,omitempty"`
 	// The human-readable email header Bcc Mailbox values. For example <code>'Example User &lt;example.user@usersdomain.com&gt;'</code>.
 	BccMailboxes []string `json:"bcc_mailboxes,omitempty" url:"bcc_mailboxes,omitempty"`
+	// The body of the email as reported by the event source. For example, the plain-text part of the message.
+	Body *string `json:"body,omitempty" url:"body,omitempty"`
 	// The machine-readable email header Cc values, as defined by RFC 5322. For example <code>example.user@usersdomain.com</code>.
 	Cc []EmailAddress `json:"cc,omitempty" url:"cc,omitempty"`
 	// The human-readable email header Cc Mailbox values. For example <code>'Example User &lt;example.user@usersdomain.com&gt;'</code>.
@@ -15818,6 +15821,13 @@ func (e *Email) GetBccMailboxes() []string {
 		return nil
 	}
 	return e.BccMailboxes
+}
+
+func (e *Email) GetBody() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Body
 }
 
 func (e *Email) GetCc() []EmailAddress {
@@ -16063,6 +16073,13 @@ func (e *Email) SetBcc(bcc []EmailAddress) {
 func (e *Email) SetBccMailboxes(bccMailboxes []string) {
 	e.BccMailboxes = bccMailboxes
 	e.require(emailFieldBccMailboxes)
+}
+
+// SetBody sets the Body field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *Email) SetBody(body *string) {
+	e.Body = body
+	e.require(emailFieldBody)
 }
 
 // SetCc sets the Cc field and marks it as non-optional;

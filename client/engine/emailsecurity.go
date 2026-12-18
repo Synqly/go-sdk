@@ -8,16 +8,56 @@ import (
 	internal "github.com/synqly/go-sdk/v2/client/engine/internal"
 	detectionfinding "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/detectionfinding"
 	emailactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/emailactivity"
+	emailinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/emailinventoryinfo"
 	big "math/big"
 )
 
 var (
-	emailSecurityGetThreatDetailsRequestFieldMeta = big.NewInt(1 << 0)
+	emailSecurityGetEmailContentRequestFieldMeta           = big.NewInt(1 << 0)
+	emailSecurityGetEmailContentRequestFieldIncludeRawData = big.NewInt(1 << 1)
+)
+
+type EmailSecurityGetEmailContentRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (e *EmailSecurityGetEmailContentRequest) require(field *big.Int) {
+	if e.explicitFields == nil {
+		e.explicitFields = big.NewInt(0)
+	}
+	e.explicitFields.Or(e.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetEmailContentRequest) SetMeta(meta []*string) {
+	e.Meta = meta
+	e.require(emailSecurityGetEmailContentRequestFieldMeta)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetEmailContentRequest) SetIncludeRawData(includeRawData *bool) {
+	e.IncludeRawData = includeRawData
+	e.require(emailSecurityGetEmailContentRequestFieldIncludeRawData)
+}
+
+var (
+	emailSecurityGetThreatDetailsRequestFieldMeta           = big.NewInt(1 << 0)
+	emailSecurityGetThreatDetailsRequestFieldIncludeRawData = big.NewInt(1 << 1)
 )
 
 type EmailSecurityGetThreatDetailsRequest struct {
 	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
 	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -37,11 +77,19 @@ func (e *EmailSecurityGetThreatDetailsRequest) SetMeta(meta []*string) {
 	e.require(emailSecurityGetThreatDetailsRequestFieldMeta)
 }
 
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetThreatDetailsRequest) SetIncludeRawData(includeRawData *bool) {
+	e.IncludeRawData = includeRawData
+	e.require(emailSecurityGetThreatDetailsRequestFieldIncludeRawData)
+}
+
 var (
-	emailSecurityQueryEmailEventsRequestFieldMeta   = big.NewInt(1 << 0)
-	emailSecurityQueryEmailEventsRequestFieldLimit  = big.NewInt(1 << 1)
-	emailSecurityQueryEmailEventsRequestFieldFilter = big.NewInt(1 << 2)
-	emailSecurityQueryEmailEventsRequestFieldCursor = big.NewInt(1 << 3)
+	emailSecurityQueryEmailEventsRequestFieldMeta           = big.NewInt(1 << 0)
+	emailSecurityQueryEmailEventsRequestFieldLimit          = big.NewInt(1 << 1)
+	emailSecurityQueryEmailEventsRequestFieldFilter         = big.NewInt(1 << 2)
+	emailSecurityQueryEmailEventsRequestFieldCursor         = big.NewInt(1 << 3)
+	emailSecurityQueryEmailEventsRequestFieldIncludeRawData = big.NewInt(1 << 4)
 )
 
 type EmailSecurityQueryEmailEventsRequest struct {
@@ -53,6 +101,8 @@ type EmailSecurityQueryEmailEventsRequest struct {
 	Filter []*string `json:"-" url:"filter,omitempty"`
 	// Start search from cursor position.
 	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -93,11 +143,85 @@ func (e *EmailSecurityQueryEmailEventsRequest) SetCursor(cursor *string) {
 	e.require(emailSecurityQueryEmailEventsRequestFieldCursor)
 }
 
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryEmailEventsRequest) SetIncludeRawData(includeRawData *bool) {
+	e.IncludeRawData = includeRawData
+	e.require(emailSecurityQueryEmailEventsRequestFieldIncludeRawData)
+}
+
 var (
-	emailSecurityQueryThreatsRequestFieldMeta   = big.NewInt(1 << 0)
-	emailSecurityQueryThreatsRequestFieldLimit  = big.NewInt(1 << 1)
-	emailSecurityQueryThreatsRequestFieldFilter = big.NewInt(1 << 2)
-	emailSecurityQueryThreatsRequestFieldCursor = big.NewInt(1 << 3)
+	emailSecurityQueryReportedEmailsRequestFieldMeta           = big.NewInt(1 << 0)
+	emailSecurityQueryReportedEmailsRequestFieldLimit          = big.NewInt(1 << 1)
+	emailSecurityQueryReportedEmailsRequestFieldFilter         = big.NewInt(1 << 2)
+	emailSecurityQueryReportedEmailsRequestFieldCursor         = big.NewInt(1 << 3)
+	emailSecurityQueryReportedEmailsRequestFieldIncludeRawData = big.NewInt(1 << 4)
+)
+
+type EmailSecurityQueryReportedEmailsRequest struct {
+	// Add metadata to the response by invoking meta functions. Documentation for [meta functions](https://docs.synqly.com/api-reference/meta-functions) is available. Not all meta functions are available at every endpoint.
+	Meta []*string `json:"-" url:"meta,omitempty"`
+	// Number of reported emails to return. Defaults to 100 with a maximum of 200. If a provider has a maximum limit lower than 200, the provider's maximum limit will be used instead. A page may hold fewer results than `limit`, or none, even when more remain; keep paging until the returned cursor is empty.
+	Limit *int `json:"-" url:"limit,omitempty"`
+	// Filter results by this query. For more information on filtering, refer to our [Filtering Guide](https://docs.synqly.com/guides/connectors/emailsecurity/query-filters). Defaults to no filter. If used more than once, the queries are ANDed together.
+	Filter []*string `json:"-" url:"filter,omitempty"`
+	// Start search from cursor position.
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (e *EmailSecurityQueryReportedEmailsRequest) require(field *big.Int) {
+	if e.explicitFields == nil {
+		e.explicitFields = big.NewInt(0)
+	}
+	e.explicitFields.Or(e.explicitFields, field)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsRequest) SetMeta(meta []*string) {
+	e.Meta = meta
+	e.require(emailSecurityQueryReportedEmailsRequestFieldMeta)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsRequest) SetLimit(limit *int) {
+	e.Limit = limit
+	e.require(emailSecurityQueryReportedEmailsRequestFieldLimit)
+}
+
+// SetFilter sets the Filter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsRequest) SetFilter(filter []*string) {
+	e.Filter = filter
+	e.require(emailSecurityQueryReportedEmailsRequestFieldFilter)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsRequest) SetCursor(cursor *string) {
+	e.Cursor = cursor
+	e.require(emailSecurityQueryReportedEmailsRequestFieldCursor)
+}
+
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsRequest) SetIncludeRawData(includeRawData *bool) {
+	e.IncludeRawData = includeRawData
+	e.require(emailSecurityQueryReportedEmailsRequestFieldIncludeRawData)
+}
+
+var (
+	emailSecurityQueryThreatsRequestFieldMeta           = big.NewInt(1 << 0)
+	emailSecurityQueryThreatsRequestFieldLimit          = big.NewInt(1 << 1)
+	emailSecurityQueryThreatsRequestFieldFilter         = big.NewInt(1 << 2)
+	emailSecurityQueryThreatsRequestFieldCursor         = big.NewInt(1 << 3)
+	emailSecurityQueryThreatsRequestFieldIncludeRawData = big.NewInt(1 << 4)
 )
 
 type EmailSecurityQueryThreatsRequest struct {
@@ -109,6 +233,8 @@ type EmailSecurityQueryThreatsRequest struct {
 	Filter []*string `json:"-" url:"filter,omitempty"`
 	// Start search from cursor position.
 	Cursor *string `json:"-" url:"cursor,omitempty"`
+	// Include the raw data from the provider in the response. Defaults to `false`.
+	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -149,8 +275,137 @@ func (e *EmailSecurityQueryThreatsRequest) SetCursor(cursor *string) {
 	e.require(emailSecurityQueryThreatsRequestFieldCursor)
 }
 
+// SetIncludeRawData sets the IncludeRawData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryThreatsRequest) SetIncludeRawData(includeRawData *bool) {
+	e.IncludeRawData = includeRawData
+	e.require(emailSecurityQueryThreatsRequestFieldIncludeRawData)
+}
+
+// Email security connector email object, including the email's content. Represented by OCSF Email Inventory Info class (class_uid 98905010) using the OCSF Synqly extension, the OCSF Date/Time profile, and, for providers that report a spam filtering verdict, the OCSF Security Control profile.
+type EmailSecurityEmail = *emailinventoryinfo.EmailInventoryInfo
+
 // Email security connector email event object. Represented by OCSF Email Activity class (class_uid 4009) using the OCSF Synqly extension, the OCSF Security Control profile, and the OCSF Date/Time profile.
 type EmailSecurityEmailEvent = *emailactivity.EmailActivity
+
+var (
+	emailSecurityGetEmailContentResponseFieldMessages = big.NewInt(1 << 0)
+	emailSecurityGetEmailContentResponseFieldMeta     = big.NewInt(1 << 1)
+	emailSecurityGetEmailContentResponseFieldResult   = big.NewInt(1 << 2)
+)
+
+type EmailSecurityGetEmailContentResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// The email identified by the request, including its content
+	Result EmailSecurityEmail `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EmailSecurityGetEmailContentResponse) GetMessages() *MessagesResponse {
+	if e == nil {
+		return nil
+	}
+	return e.Messages
+}
+
+func (e *EmailSecurityGetEmailContentResponse) GetMeta() *MetaResponse {
+	if e == nil {
+		return nil
+	}
+	return e.Meta
+}
+
+func (e *EmailSecurityGetEmailContentResponse) GetResult() EmailSecurityEmail {
+	if e == nil {
+		return nil
+	}
+	return e.Result
+}
+
+func (e *EmailSecurityGetEmailContentResponse) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EmailSecurityGetEmailContentResponse) require(field *big.Int) {
+	if e.explicitFields == nil {
+		e.explicitFields = big.NewInt(0)
+	}
+	e.explicitFields.Or(e.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetEmailContentResponse) SetMessages(messages *MessagesResponse) {
+	e.Messages = messages
+	e.require(emailSecurityGetEmailContentResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetEmailContentResponse) SetMeta(meta *MetaResponse) {
+	e.Meta = meta
+	e.require(emailSecurityGetEmailContentResponseFieldMeta)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityGetEmailContentResponse) SetResult(result EmailSecurityEmail) {
+	e.Result = result
+	e.require(emailSecurityGetEmailContentResponseFieldResult)
+}
+
+func (e *EmailSecurityGetEmailContentResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler EmailSecurityGetEmailContentResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EmailSecurityGetEmailContentResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = nil
+	return nil
+}
+
+func (e *EmailSecurityGetEmailContentResponse) MarshalJSON() ([]byte, error) {
+	type embed EmailSecurityGetEmailContentResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EmailSecurityGetEmailContentResponse) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
 
 var (
 	emailSecurityGetThreatDetailsResponseFieldMessages = big.NewInt(1 << 0)
@@ -393,6 +648,142 @@ func (e *EmailSecurityQueryEmailEventsResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (e *EmailSecurityQueryEmailEventsResponse) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	emailSecurityQueryReportedEmailsResponseFieldMessages = big.NewInt(1 << 0)
+	emailSecurityQueryReportedEmailsResponseFieldMeta     = big.NewInt(1 << 1)
+	emailSecurityQueryReportedEmailsResponseFieldCursor   = big.NewInt(1 << 2)
+	emailSecurityQueryReportedEmailsResponseFieldResult   = big.NewInt(1 << 3)
+)
+
+type EmailSecurityQueryReportedEmailsResponse struct {
+	// Additional messages from the service response that may be helpful to the client.
+	Messages *MessagesResponse `json:"messages,omitempty" url:"messages,omitempty"`
+	// Various metadata about the results organized by group, then type, then field.
+	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
+	// Cursor to use to retrieve the next page of results
+	Cursor string `json:"cursor" url:"cursor"`
+	// List of emails reported by users or administrators
+	Result []EmailSecurityThreat `json:"result" url:"result"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) GetMessages() *MessagesResponse {
+	if e == nil {
+		return nil
+	}
+	return e.Messages
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) GetMeta() *MetaResponse {
+	if e == nil {
+		return nil
+	}
+	return e.Meta
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) GetCursor() string {
+	if e == nil {
+		return ""
+	}
+	return e.Cursor
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) GetResult() []EmailSecurityThreat {
+	if e == nil {
+		return nil
+	}
+	return e.Result
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) require(field *big.Int) {
+	if e.explicitFields == nil {
+		e.explicitFields = big.NewInt(0)
+	}
+	e.explicitFields.Or(e.explicitFields, field)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsResponse) SetMessages(messages *MessagesResponse) {
+	e.Messages = messages
+	e.require(emailSecurityQueryReportedEmailsResponseFieldMessages)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsResponse) SetMeta(meta *MetaResponse) {
+	e.Meta = meta
+	e.require(emailSecurityQueryReportedEmailsResponseFieldMeta)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsResponse) SetCursor(cursor string) {
+	e.Cursor = cursor
+	e.require(emailSecurityQueryReportedEmailsResponseFieldCursor)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailSecurityQueryReportedEmailsResponse) SetResult(result []EmailSecurityThreat) {
+	e.Result = result
+	e.require(emailSecurityQueryReportedEmailsResponseFieldResult)
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler EmailSecurityQueryReportedEmailsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EmailSecurityQueryReportedEmailsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = nil
+	return nil
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) MarshalJSON() ([]byte, error) {
+	type embed EmailSecurityQueryReportedEmailsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EmailSecurityQueryReportedEmailsResponse) String() string {
 	if e == nil {
 		return "<nil>"
 	}

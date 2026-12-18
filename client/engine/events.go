@@ -46,6 +46,7 @@ import (
 	complianceframeworkinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/complianceframeworkinventoryinfo"
 	compliancetestinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/compliancetestinventoryinfo"
 	conversationactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/conversationactivity"
+	emailinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/emailinventoryinfo"
 	noteactivity "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/noteactivity"
 	osintinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/osintinventoryinfo"
 	phishingsimulationinventoryinfo "github.com/synqly/go-sdk/v2/client/engine/ocsf/v180/phishingsimulationinventoryinfo"
@@ -104,6 +105,7 @@ type Event struct {
 	UserInventoryInfo                 *userinventory.UserInventory
 	OsintInventoryInfo                *osintinventoryinfo.OsintInventoryInfo
 	SbomInventoryInfo                 *sbominventoryinfo.SbomInventoryInfo
+	EmailInventoryInfo                *emailinventoryinfo.EmailInventoryInfo
 
 	rawJSON json.RawMessage
 }
@@ -444,6 +446,13 @@ func (e *Event) GetSbomInventoryInfo() *sbominventoryinfo.SbomInventoryInfo {
 	return e.SbomInventoryInfo
 }
 
+func (e *Event) GetEmailInventoryInfo() *emailinventoryinfo.EmailInventoryInfo {
+	if e == nil {
+		return nil
+	}
+	return e.EmailInventoryInfo
+}
+
 func (e *Event) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		ClassName string `json:"class_name"`
@@ -738,6 +747,12 @@ func (e *Event) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		e.SbomInventoryInfo = value
+	case "Email Inventory Info":
+		value := new(emailinventoryinfo.EmailInventoryInfo)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		e.EmailInventoryInfo = value
 	}
 	e.rawJSON = nil
 	return nil
@@ -888,6 +903,9 @@ func (e Event) MarshalJSON() ([]byte, error) {
 	if e.SbomInventoryInfo != nil {
 		return internal.MarshalJSONWithExtraProperty(e.SbomInventoryInfo, "class_name", "SBOM Inventory Info")
 	}
+	if e.EmailInventoryInfo != nil {
+		return internal.MarshalJSONWithExtraProperty(e.EmailInventoryInfo, "class_name", "Email Inventory Info")
+	}
 	if len(e.rawJSON) > 0 {
 		return e.rawJSON, nil
 	}
@@ -942,6 +960,7 @@ type EventVisitor interface {
 	VisitUserInventoryInfo(*userinventory.UserInventory) error
 	VisitOsintInventoryInfo(*osintinventoryinfo.OsintInventoryInfo) error
 	VisitSbomInventoryInfo(*sbominventoryinfo.SbomInventoryInfo) error
+	VisitEmailInventoryInfo(*emailinventoryinfo.EmailInventoryInfo) error
 }
 
 func (e *Event) Accept(visitor EventVisitor) error {
@@ -1085,6 +1104,9 @@ func (e *Event) Accept(visitor EventVisitor) error {
 	}
 	if e.SbomInventoryInfo != nil {
 		return visitor.VisitSbomInventoryInfo(e.SbomInventoryInfo)
+	}
+	if e.EmailInventoryInfo != nil {
+		return visitor.VisitEmailInventoryInfo(e.EmailInventoryInfo)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", e)
 }
@@ -1234,6 +1256,9 @@ func (e *Event) validate() error {
 	}
 	if e.SbomInventoryInfo != nil {
 		fields = append(fields, "SBOM Inventory Info")
+	}
+	if e.EmailInventoryInfo != nil {
+		fields = append(fields, "Email Inventory Info")
 	}
 	if len(fields) == 0 {
 		if e.ClassName != "" {

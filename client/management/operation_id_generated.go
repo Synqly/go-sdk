@@ -72,8 +72,10 @@ const (
 	OperationIdEdrQueryThreatevents                             OperationId = "edr_query_threatevents"
 	OperationIdEdrRetrieveFile                                  OperationId = "edr_retrieve_file"
 	OperationIdEdrUpdateAlert                                   OperationId = "edr_update_alert"
+	OperationIdEmailsecurityGetEmailContent                     OperationId = "emailsecurity_get_email_content"
 	OperationIdEmailsecurityGetThreatDetails                    OperationId = "emailsecurity_get_threat_details"
 	OperationIdEmailsecurityQueryEmailEvents                    OperationId = "emailsecurity_query_email_events"
+	OperationIdEmailsecurityQueryReportedEmails                 OperationId = "emailsecurity_query_reported_emails"
 	OperationIdEmailsecurityQueryThreats                        OperationId = "emailsecurity_query_threats"
 	OperationIdEndpointmanagementGetDevice                      OperationId = "endpointmanagement_get_device"
 	OperationIdEndpointmanagementLockDevice                     OperationId = "endpointmanagement_lock_device"
@@ -321,10 +323,14 @@ func NewOperationIdFromString(s string) (OperationId, error) {
 		return OperationIdEdrRetrieveFile, nil
 	case "edr_update_alert":
 		return OperationIdEdrUpdateAlert, nil
+	case "emailsecurity_get_email_content":
+		return OperationIdEmailsecurityGetEmailContent, nil
 	case "emailsecurity_get_threat_details":
 		return OperationIdEmailsecurityGetThreatDetails, nil
 	case "emailsecurity_query_email_events":
 		return OperationIdEmailsecurityQueryEmailEvents, nil
+	case "emailsecurity_query_reported_emails":
+		return OperationIdEmailsecurityQueryReportedEmails, nil
 	case "emailsecurity_query_threats":
 		return OperationIdEmailsecurityQueryThreats, nil
 	case "endpointmanagement_get_device":

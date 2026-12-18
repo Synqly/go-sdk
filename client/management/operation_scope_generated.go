@@ -74,8 +74,10 @@ const (
 	OperationScopeEdrQueryThreatevents                             OperationScope = "edr_query_threatevents"
 	OperationScopeEdrRetrieveFile                                  OperationScope = "edr_retrieve_file"
 	OperationScopeEdrUpdateAlert                                   OperationScope = "edr_update_alert"
+	OperationScopeEmailsecurityGetEmailContent                     OperationScope = "emailsecurity_get_email_content"
 	OperationScopeEmailsecurityGetThreatDetails                    OperationScope = "emailsecurity_get_threat_details"
 	OperationScopeEmailsecurityQueryEmailEvents                    OperationScope = "emailsecurity_query_email_events"
+	OperationScopeEmailsecurityQueryReportedEmails                 OperationScope = "emailsecurity_query_reported_emails"
 	OperationScopeEmailsecurityQueryThreats                        OperationScope = "emailsecurity_query_threats"
 	OperationScopeEndpointmanagementGetDevice                      OperationScope = "endpointmanagement_get_device"
 	OperationScopeEndpointmanagementLockDevice                     OperationScope = "endpointmanagement_lock_device"
@@ -325,10 +327,14 @@ func NewOperationScopeFromString(s string) (OperationScope, error) {
 		return OperationScopeEdrRetrieveFile, nil
 	case "edr_update_alert":
 		return OperationScopeEdrUpdateAlert, nil
+	case "emailsecurity_get_email_content":
+		return OperationScopeEmailsecurityGetEmailContent, nil
 	case "emailsecurity_get_threat_details":
 		return OperationScopeEmailsecurityGetThreatDetails, nil
 	case "emailsecurity_query_email_events":
 		return OperationScopeEmailsecurityQueryEmailEvents, nil
+	case "emailsecurity_query_reported_emails":
+		return OperationScopeEmailsecurityQueryReportedEmails, nil
 	case "emailsecurity_query_threats":
 		return OperationScopeEmailsecurityQueryThreats, nil
 	case "endpointmanagement_get_device":

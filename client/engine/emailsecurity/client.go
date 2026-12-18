@@ -88,3 +88,43 @@ func (c *Client) QueryEmailEvents(
     return response.Body, nil
 }
 
+// Returns a list of emails reported by users or administrators that match the query from the token-linked Email Security provider.
+func (c *Client) QueryReportedEmails(
+    ctx context.Context,
+    request *engine.EmailSecurityQueryReportedEmailsRequest,
+    opts ...option.RequestOption,
+) (*engine.EmailSecurityQueryReportedEmailsResponse, error){
+    response, err := c.WithRawResponse.QueryReportedEmails(
+        ctx,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
+// Returns the content of the email with the given Message-ID from the given mailbox in the token-linked Email Security provider. Use the `email.message_uid` value and a recipient mailbox from a record returned by this connector's other operations.
+func (c *Client) GetEmailContent(
+    ctx context.Context,
+    // The email address of the mailbox that holds the copy of the email to return.
+    mailbox string,
+    // The email header Message-ID value, as defined by RFC 5322 (`email.message_uid`), including its angle brackets. Message-IDs can contain `/` and other reserved characters, so the value must be percent-encoded in the URL; the SDKs do this for you.
+    messageUid string,
+    request *engine.EmailSecurityGetEmailContentRequest,
+    opts ...option.RequestOption,
+) (*engine.EmailSecurityGetEmailContentResponse, error){
+    response, err := c.WithRawResponse.GetEmailContent(
+        ctx,
+        mailbox,
+        messageUid,
+        request,
+        opts...,
+    )
+    if err != nil {
+        return nil, err
+    }
+    return response.Body, nil
+}
+
