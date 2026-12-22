@@ -7089,6 +7089,202 @@ func (c *ChatSlack) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+type CheckPointCredential struct {
+	Type string
+	// Username and password of a Security Management administrator that can sign in to the Management API.
+	Basic *BasicCredential
+	// Reference to existing Username & Password.
+	BasicId BasicCredentialId
+	// API key of a Security Management administrator whose authentication method is API key.
+	Token *TokenCredential
+	// Reference to existing API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (c *CheckPointCredential) GetType() string {
+	if c == nil {
+		return ""
+	}
+	return c.Type
+}
+
+func (c *CheckPointCredential) GetBasic() *BasicCredential {
+	if c == nil {
+		return nil
+	}
+	return c.Basic
+}
+
+func (c *CheckPointCredential) GetBasicId() BasicCredentialId {
+	if c == nil {
+		return ""
+	}
+	return c.BasicId
+}
+
+func (c *CheckPointCredential) GetToken() *TokenCredential {
+	if c == nil {
+		return nil
+	}
+	return c.Token
+}
+
+func (c *CheckPointCredential) GetTokenId() TokenCredentialId {
+	if c == nil {
+		return ""
+	}
+	return c.TokenId
+}
+
+func (c *CheckPointCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	c.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", c)
+	}
+	switch unmarshaler.Type {
+	case "basic":
+		value := new(BasicCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.Basic = value
+	case "basic_id":
+		var valueUnmarshaler struct {
+			BasicId BasicCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		c.BasicId = valueUnmarshaler.BasicId
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		c.TokenId = valueUnmarshaler.TokenId
+	}
+	c.rawJSON = nil
+	return nil
+}
+
+func (c CheckPointCredential) MarshalJSON() ([]byte, error) {
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if c.Basic != nil {
+		return internal.MarshalJSONWithExtraProperty(c.Basic, "type", "basic")
+	}
+	if c.BasicId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			BasicId BasicCredentialId `json:"value"`
+		}{
+			Type:    "basic_id",
+			BasicId: c.BasicId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if c.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(c.Token, "type", "token")
+	}
+	if c.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: c.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(c.rawJSON) > 0 {
+		return c.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+type CheckPointCredentialVisitor interface {
+	VisitBasic(*BasicCredential) error
+	VisitBasicId(BasicCredentialId) error
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (c *CheckPointCredential) Accept(visitor CheckPointCredentialVisitor) error {
+	if c.Basic != nil {
+		return visitor.VisitBasic(c.Basic)
+	}
+	if c.BasicId != "" {
+		return visitor.VisitBasicId(c.BasicId)
+	}
+	if c.Token != nil {
+		return visitor.VisitToken(c.Token)
+	}
+	if c.TokenId != "" {
+		return visitor.VisitTokenId(c.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", c)
+}
+
+func (c *CheckPointCredential) validate() error {
+	if c == nil {
+		return fmt.Errorf("type %T is nil", c)
+	}
+	var fields []string
+	if c.Basic != nil {
+		fields = append(fields, "basic")
+	}
+	if c.BasicId != "" {
+		fields = append(fields, "basic_id")
+	}
+	if c.Token != nil {
+		fields = append(fields, "token")
+	}
+	if c.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if c.Type != "" {
+			if len(c.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", c, c.Type)
+		}
+		return fmt.Errorf("type %T is empty", c)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", c, fields)
+	}
+	if c.Type != "" {
+		field := fields[0]
+		if c.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				c,
+				c.Type,
+				c,
+			)
+		}
+	}
+	return nil
+}
+
 type CiscoAsaCredential struct {
 	Type string
 	// Username and password of an ASA user that can sign in to the ASA's HTTPS server, the one ASDM uses.
@@ -23632,6 +23828,143 @@ func (n *NetworkSecurityAzure) String() string {
 	return fmt.Sprintf("%#v", n)
 }
 
+// Configuration for a Check Point Security Management Server, or a domain of a Multi-Domain Security Management Server.
+var (
+	networkSecurityCheckPointFieldCredential      = big.NewInt(1 << 0)
+	networkSecurityCheckPointFieldDomain          = big.NewInt(1 << 1)
+	networkSecurityCheckPointFieldTlsVerification = big.NewInt(1 << 2)
+	networkSecurityCheckPointFieldUrl             = big.NewInt(1 << 3)
+)
+
+type NetworkSecurityCheckPoint struct {
+	// Administrator credentials with sufficient access privilege.
+	Credential *CheckPointCredential `json:"credential" url:"credential"`
+	// Name of the domain to read on a Multi-Domain Security Management Server. Leave empty for a single-domain Security Management Server.
+	Domain *string `json:"domain,omitempty" url:"domain,omitempty"`
+	// Use `custom_ca` when the server's certificate comes from a private CA, or `skip` when the server still uses its default self-signed certificate.
+	TlsVerification *TlsVerification `json:"tls_verification,omitempty" url:"tls_verification,omitempty"`
+	// Base URL of the Security Management Server.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NetworkSecurityCheckPoint) GetCredential() *CheckPointCredential {
+	if n == nil {
+		return nil
+	}
+	return n.Credential
+}
+
+func (n *NetworkSecurityCheckPoint) GetDomain() *string {
+	if n == nil {
+		return nil
+	}
+	return n.Domain
+}
+
+func (n *NetworkSecurityCheckPoint) GetTlsVerification() *TlsVerification {
+	if n == nil {
+		return nil
+	}
+	return n.TlsVerification
+}
+
+func (n *NetworkSecurityCheckPoint) GetUrl() string {
+	if n == nil {
+		return ""
+	}
+	return n.Url
+}
+
+func (n *NetworkSecurityCheckPoint) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NetworkSecurityCheckPoint) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCheckPoint) SetCredential(credential *CheckPointCredential) {
+	n.Credential = credential
+	n.require(networkSecurityCheckPointFieldCredential)
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCheckPoint) SetDomain(domain *string) {
+	n.Domain = domain
+	n.require(networkSecurityCheckPointFieldDomain)
+}
+
+// SetTlsVerification sets the TlsVerification field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCheckPoint) SetTlsVerification(tlsVerification *TlsVerification) {
+	n.TlsVerification = tlsVerification
+	n.require(networkSecurityCheckPointFieldTlsVerification)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NetworkSecurityCheckPoint) SetUrl(url string) {
+	n.Url = url
+	n.require(networkSecurityCheckPointFieldUrl)
+}
+
+func (n *NetworkSecurityCheckPoint) UnmarshalJSON(data []byte) error {
+	type unmarshaler NetworkSecurityCheckPoint
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NetworkSecurityCheckPoint(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = nil
+	return nil
+}
+
+func (n *NetworkSecurityCheckPoint) MarshalJSON() ([]byte, error) {
+	type embed NetworkSecurityCheckPoint
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NetworkSecurityCheckPoint) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
 // Configuration for Cisco Secure Firewall ASA.
 var (
 	networkSecurityCiscoAsaFieldCredential      = big.NewInt(1 << 0)
@@ -27621,6 +27954,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/azure-networksecurity-setup)
 	NetworksecurityAzure *NetworkSecurityAzure
+	// Configuration for a Check Point Security Management Server, or a domain of a Multi-Domain Security Management Server.
+	NetworksecurityCheckpoint *NetworkSecurityCheckPoint
 	// Configuration for Cisco Secure Firewall ASA.
 	NetworksecurityCiscoAsa *NetworkSecurityCiscoAsa
 	// Configuration for Cisco Secure Firewall.
@@ -28725,6 +29060,13 @@ func (p *ProviderConfig) GetNetworksecurityAzure() *NetworkSecurityAzure {
 		return nil
 	}
 	return p.NetworksecurityAzure
+}
+
+func (p *ProviderConfig) GetNetworksecurityCheckpoint() *NetworkSecurityCheckPoint {
+	if p == nil {
+		return nil
+	}
+	return p.NetworksecurityCheckpoint
 }
 
 func (p *ProviderConfig) GetNetworksecurityCiscoAsa() *NetworkSecurityCiscoAsa {
@@ -30080,6 +30422,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.NetworksecurityAzure = value
+	case "networksecurity_checkpoint":
+		value := new(NetworkSecurityCheckPoint)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.NetworksecurityCheckpoint = value
 	case "networksecurity_cisco_asa":
 		value := new(NetworkSecurityCiscoAsa)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -31007,6 +31355,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.NetworksecurityAzure != nil {
 		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityAzure, "type", "networksecurity_azure")
 	}
+	if p.NetworksecurityCheckpoint != nil {
+		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityCheckpoint, "type", "networksecurity_checkpoint")
+	}
 	if p.NetworksecurityCiscoAsa != nil {
 		return internal.MarshalJSONWithExtraProperty(p.NetworksecurityCiscoAsa, "type", "networksecurity_cisco_asa")
 	}
@@ -31419,6 +31770,7 @@ type ProviderConfigVisitor interface {
 	VisitIncidentresponsePagerduty(*IncidentResponsePagerDuty) error
 	VisitNetworksecurityAws(*NetworkSecurityAws) error
 	VisitNetworksecurityAzure(*NetworkSecurityAzure) error
+	VisitNetworksecurityCheckpoint(*NetworkSecurityCheckPoint) error
 	VisitNetworksecurityCiscoAsa(*NetworkSecurityCiscoAsa) error
 	VisitNetworksecurityCiscoFmc(*NetworkSecurityCiscoFmc) error
 	VisitNetworksecurityGoogle(*NetworkSecurityGoogle) error
@@ -31844,6 +32196,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.NetworksecurityAzure != nil {
 		return visitor.VisitNetworksecurityAzure(p.NetworksecurityAzure)
+	}
+	if p.NetworksecurityCheckpoint != nil {
+		return visitor.VisitNetworksecurityCheckpoint(p.NetworksecurityCheckpoint)
 	}
 	if p.NetworksecurityCiscoAsa != nil {
 		return visitor.VisitNetworksecurityCiscoAsa(p.NetworksecurityCiscoAsa)
@@ -32474,6 +32829,9 @@ func (p *ProviderConfig) validate() error {
 	if p.NetworksecurityAzure != nil {
 		fields = append(fields, "networksecurity_azure")
 	}
+	if p.NetworksecurityCheckpoint != nil {
+		fields = append(fields, "networksecurity_checkpoint")
+	}
 	if p.NetworksecurityCiscoAsa != nil {
 		fields = append(fields, "networksecurity_cisco_asa")
 	}
@@ -33017,6 +33375,8 @@ const (
 	ProviderConfigIdNetworkSecurityAws ProviderConfigId = "networksecurity_aws"
 	// Microsoft Azure Network Security
 	ProviderConfigIdNetworkSecurityAzure ProviderConfigId = "networksecurity_azure"
+	// Check Point Security Management
+	ProviderConfigIdNetworkSecurityCheckPoint ProviderConfigId = "networksecurity_checkpoint"
 	// Cisco Secure Firewall (ASA)
 	ProviderConfigIdNetworkSecurityCiscoAsa ProviderConfigId = "networksecurity_cisco_asa"
 	// Cisco Secure Firewall (FMC)
@@ -33437,6 +33797,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdNetworkSecurityAws, nil
 	case "networksecurity_azure":
 		return ProviderConfigIdNetworkSecurityAzure, nil
+	case "networksecurity_checkpoint":
+		return ProviderConfigIdNetworkSecurityCheckPoint, nil
 	case "networksecurity_cisco_asa":
 		return ProviderConfigIdNetworkSecurityCiscoAsa, nil
 	case "networksecurity_cisco_fmc":
