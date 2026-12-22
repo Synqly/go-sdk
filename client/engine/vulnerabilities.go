@@ -245,6 +245,7 @@ var (
 	queryAssetsRequestFieldFilter         = big.NewInt(1 << 3)
 	queryAssetsRequestFieldOrder          = big.NewInt(1 << 4)
 	queryAssetsRequestFieldIncludeRawData = big.NewInt(1 << 5)
+	queryAssetsRequestFieldBulk           = big.NewInt(1 << 6)
 )
 
 type QueryAssetsRequest struct {
@@ -261,6 +262,8 @@ type QueryAssetsRequest struct {
 	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+	// Retrieve the full result set through the provider's bulk export, when it has one. Results are unordered, and the first responses may be empty with `status` set to `PENDING` while the export is prepared; repeat the request with the returned `cursor`. Providers without a bulk export ignore this parameter. Defaults to `false`.
+	Bulk *bool `json:"-" url:"bulk,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -315,6 +318,13 @@ func (q *QueryAssetsRequest) SetIncludeRawData(includeRawData *bool) {
 	q.require(queryAssetsRequestFieldIncludeRawData)
 }
 
+// SetBulk sets the Bulk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryAssetsRequest) SetBulk(bulk *bool) {
+	q.Bulk = bulk
+	q.require(queryAssetsRequestFieldBulk)
+}
+
 var (
 	queryFindingsRequestFieldMeta           = big.NewInt(1 << 0)
 	queryFindingsRequestFieldLimit          = big.NewInt(1 << 1)
@@ -322,6 +332,7 @@ var (
 	queryFindingsRequestFieldFilter         = big.NewInt(1 << 3)
 	queryFindingsRequestFieldOrder          = big.NewInt(1 << 4)
 	queryFindingsRequestFieldIncludeRawData = big.NewInt(1 << 5)
+	queryFindingsRequestFieldBulk           = big.NewInt(1 << 6)
 )
 
 type QueryFindingsRequest struct {
@@ -338,6 +349,8 @@ type QueryFindingsRequest struct {
 	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+	// Retrieve the full result set through the provider's bulk export, when it has one. Results are unordered, and the first responses may be empty with `status` set to `PENDING` while the export is prepared; repeat the request with the returned `cursor`. Providers without a bulk export ignore this parameter. Defaults to `false`.
+	Bulk *bool `json:"-" url:"bulk,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -390,6 +403,13 @@ func (q *QueryFindingsRequest) SetOrder(order *string) {
 func (q *QueryFindingsRequest) SetIncludeRawData(includeRawData *bool) {
 	q.IncludeRawData = includeRawData
 	q.require(queryFindingsRequestFieldIncludeRawData)
+}
+
+// SetBulk sets the Bulk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryFindingsRequest) SetBulk(bulk *bool) {
+	q.Bulk = bulk
+	q.require(queryFindingsRequestFieldBulk)
 }
 
 var (

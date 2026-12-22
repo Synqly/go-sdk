@@ -3523,6 +3523,125 @@ func (a *AssetsNozomiVantageMock) String() string {
 	return fmt.Sprintf("%#v", a)
 }
 
+// Configuration for Orca Security as an Assets Provider.
+var (
+	assetsOrcaFieldCredential = big.NewInt(1 << 0)
+	assetsOrcaFieldRegion     = big.NewInt(1 << 1)
+	assetsOrcaFieldUrl        = big.NewInt(1 << 2)
+)
+
+type AssetsOrca struct {
+	Credential *OrcaCredential `json:"credential" url:"credential"`
+	// The Orca region your account is hosted in.
+	Region OrcaRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. When set, the region field is ignored.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AssetsOrca) GetCredential() *OrcaCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Credential
+}
+
+func (a *AssetsOrca) GetRegion() OrcaRegion {
+	if a == nil {
+		return ""
+	}
+	return a.Region
+}
+
+func (a *AssetsOrca) GetUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Url
+}
+
+func (a *AssetsOrca) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AssetsOrca) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsOrca) SetCredential(credential *OrcaCredential) {
+	a.Credential = credential
+	a.require(assetsOrcaFieldCredential)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsOrca) SetRegion(region OrcaRegion) {
+	a.Region = region
+	a.require(assetsOrcaFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsOrca) SetUrl(url *string) {
+	a.Url = url
+	a.require(assetsOrcaFieldUrl)
+}
+
+func (a *AssetsOrca) UnmarshalJSON(data []byte) error {
+	type unmarshaler AssetsOrca
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AssetsOrca(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = nil
+	return nil
+}
+
+func (a *AssetsOrca) MarshalJSON() ([]byte, error) {
+	type embed AssetsOrca
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AssetsOrca) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
 // Configuration for Qualys Cloud Platform as an Assets Provider
 var (
 	assetsQualysCloudFieldCredential = big.NewInt(1 << 0)
@@ -27238,6 +27357,8 @@ type ProviderConfig struct {
 	AssetsNozomiVantage *AssetsNozomiVantage
 	// Configuration for a mocked Nozomi Vantage provider
 	AssetsNozomiVantageMock *AssetsNozomiVantageMock
+	// Configuration for Orca Security as an Assets Provider.
+	AssetsOrca *AssetsOrca
 	// Configuration for Qualys Cloud Platform as an Assets Provider
 	AssetsQualysCloud *AssetsQualysCloud
 	// Configuration for a mock Qualys Cloud Platform as an Assets Provider
@@ -27799,6 +27920,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/nucleus-vulns-setup)
 	VulnerabilitiesNucleus *VulnerabilitiesNucleus
+	// Configuration for Orca Security as a Vulnerabilities Provider.
+	VulnerabilitiesOrca *VulnerabilitiesOrca
 	// Configuration for Pentera as a Vulnerabilities Provider
 	VulnerabilitiesPentera *VulnerabilitiesPentera
 	// Configuration for Qualys Vulnerability Management, Detection & Response (VMDR).
@@ -28028,6 +28151,13 @@ func (p *ProviderConfig) GetAssetsNozomiVantageMock() *AssetsNozomiVantageMock {
 		return nil
 	}
 	return p.AssetsNozomiVantageMock
+}
+
+func (p *ProviderConfig) GetAssetsOrca() *AssetsOrca {
+	if p == nil {
+		return nil
+	}
+	return p.AssetsOrca
 }
 
 func (p *ProviderConfig) GetAssetsQualysCloud() *AssetsQualysCloud {
@@ -29192,6 +29322,13 @@ func (p *ProviderConfig) GetVulnerabilitiesNucleus() *VulnerabilitiesNucleus {
 	return p.VulnerabilitiesNucleus
 }
 
+func (p *ProviderConfig) GetVulnerabilitiesOrca() *VulnerabilitiesOrca {
+	if p == nil {
+		return nil
+	}
+	return p.VulnerabilitiesOrca
+}
+
 func (p *ProviderConfig) GetVulnerabilitiesPentera() *VulnerabilitiesPentera {
 	if p == nil {
 		return nil
@@ -29451,6 +29588,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.AssetsNozomiVantageMock = value
+	case "assets_orca":
+		value := new(AssetsOrca)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.AssetsOrca = value
 	case "assets_qualys_cloud":
 		value := new(AssetsQualysCloud)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30447,6 +30590,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.VulnerabilitiesNucleus = value
+	case "vulnerabilities_orca":
+		value := new(VulnerabilitiesOrca)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.VulnerabilitiesOrca = value
 	case "vulnerabilities_pentera":
 		value := new(VulnerabilitiesPentera)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -30611,6 +30760,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	}
 	if p.AssetsNozomiVantageMock != nil {
 		return internal.MarshalJSONWithExtraProperty(p.AssetsNozomiVantageMock, "type", "assets_nozomi_vantage_mock")
+	}
+	if p.AssetsOrca != nil {
+		return internal.MarshalJSONWithExtraProperty(p.AssetsOrca, "type", "assets_orca")
 	}
 	if p.AssetsQualysCloud != nil {
 		return internal.MarshalJSONWithExtraProperty(p.AssetsQualysCloud, "type", "assets_qualys_cloud")
@@ -31110,6 +31262,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.VulnerabilitiesNucleus != nil {
 		return internal.MarshalJSONWithExtraProperty(p.VulnerabilitiesNucleus, "type", "vulnerabilities_nucleus")
 	}
+	if p.VulnerabilitiesOrca != nil {
+		return internal.MarshalJSONWithExtraProperty(p.VulnerabilitiesOrca, "type", "vulnerabilities_orca")
+	}
 	if p.VulnerabilitiesPentera != nil {
 		return internal.MarshalJSONWithExtraProperty(p.VulnerabilitiesPentera, "type", "vulnerabilities_pentera")
 	}
@@ -31182,6 +31337,7 @@ type ProviderConfigVisitor interface {
 	VisitAssetsJupiterone(*AssetsJupiterOne) error
 	VisitAssetsNozomiVantage(*AssetsNozomiVantage) error
 	VisitAssetsNozomiVantageMock(*AssetsNozomiVantageMock) error
+	VisitAssetsOrca(*AssetsOrca) error
 	VisitAssetsQualysCloud(*AssetsQualysCloud) error
 	VisitAssetsQualysCloudMock(*AssetsQualysCloudMock) error
 	VisitAssetsServicenow(*AssetsServiceNow) error
@@ -31348,6 +31504,7 @@ type ProviderConfigVisitor interface {
 	VisitVulnerabilitiesHorizon3(*VulnerabilitiesHorizon3) error
 	VisitVulnerabilitiesIru(*VulnerabilitiesIru) error
 	VisitVulnerabilitiesNucleus(*VulnerabilitiesNucleus) error
+	VisitVulnerabilitiesOrca(*VulnerabilitiesOrca) error
 	VisitVulnerabilitiesPentera(*VulnerabilitiesPentera) error
 	VisitVulnerabilitiesQualysCloud(*VulnerabilitiesQualysCloud) error
 	VisitVulnerabilitiesQualysCloudMock(*VulnerabilitiesQualysCloudMock) error
@@ -31441,6 +31598,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.AssetsNozomiVantageMock != nil {
 		return visitor.VisitAssetsNozomiVantageMock(p.AssetsNozomiVantageMock)
+	}
+	if p.AssetsOrca != nil {
+		return visitor.VisitAssetsOrca(p.AssetsOrca)
 	}
 	if p.AssetsQualysCloud != nil {
 		return visitor.VisitAssetsQualysCloud(p.AssetsQualysCloud)
@@ -31940,6 +32100,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	if p.VulnerabilitiesNucleus != nil {
 		return visitor.VisitVulnerabilitiesNucleus(p.VulnerabilitiesNucleus)
 	}
+	if p.VulnerabilitiesOrca != nil {
+		return visitor.VisitVulnerabilitiesOrca(p.VulnerabilitiesOrca)
+	}
 	if p.VulnerabilitiesPentera != nil {
 		return visitor.VisitVulnerabilitiesPentera(p.VulnerabilitiesPentera)
 	}
@@ -32064,6 +32227,9 @@ func (p *ProviderConfig) validate() error {
 	}
 	if p.AssetsNozomiVantageMock != nil {
 		fields = append(fields, "assets_nozomi_vantage_mock")
+	}
+	if p.AssetsOrca != nil {
+		fields = append(fields, "assets_orca")
 	}
 	if p.AssetsQualysCloud != nil {
 		fields = append(fields, "assets_qualys_cloud")
@@ -32563,6 +32729,9 @@ func (p *ProviderConfig) validate() error {
 	if p.VulnerabilitiesNucleus != nil {
 		fields = append(fields, "vulnerabilities_nucleus")
 	}
+	if p.VulnerabilitiesOrca != nil {
+		fields = append(fields, "vulnerabilities_orca")
+	}
 	if p.VulnerabilitiesPentera != nil {
 		fields = append(fields, "vulnerabilities_pentera")
 	}
@@ -32684,6 +32853,8 @@ const (
 	ProviderConfigIdAssetsNozomiVantage ProviderConfigId = "assets_nozomi_vantage"
 	// [MOCK] Nozomi Vantage
 	ProviderConfigIdAssetsNozomiVantageMock ProviderConfigId = "assets_nozomi_vantage_mock"
+	// Orca Security
+	ProviderConfigIdAssetsOrca ProviderConfigId = "assets_orca"
 	// Qualys Vulnerability Management, Detection & Response (VMDR)
 	ProviderConfigIdAssetsQualysCloud ProviderConfigId = "assets_qualys_cloud"
 	// [MOCK] Qualys Vulnerability Management, Detection & Response (VMDR)
@@ -33016,6 +33187,8 @@ const (
 	ProviderConfigIdVulnerabilitiesIru ProviderConfigId = "vulnerabilities_iru"
 	// Nucleus Vulnerability Management
 	ProviderConfigIdVulnerabilitiesNucleus ProviderConfigId = "vulnerabilities_nucleus"
+	// Orca Security
+	ProviderConfigIdVulnerabilitiesOrca ProviderConfigId = "vulnerabilities_orca"
 	// Pentera
 	ProviderConfigIdVulnerabilitiesPentera ProviderConfigId = "vulnerabilities_pentera"
 	// Qualys Vulnerability Management, Detection & Response (VMDR)
@@ -33100,6 +33273,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdAssetsNozomiVantage, nil
 	case "assets_nozomi_vantage_mock":
 		return ProviderConfigIdAssetsNozomiVantageMock, nil
+	case "assets_orca":
+		return ProviderConfigIdAssetsOrca, nil
 	case "assets_qualys_cloud":
 		return ProviderConfigIdAssetsQualysCloud, nil
 	case "assets_qualys_cloud_mock":
@@ -33432,6 +33607,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdVulnerabilitiesIru, nil
 	case "vulnerabilities_nucleus":
 		return ProviderConfigIdVulnerabilitiesNucleus, nil
+	case "vulnerabilities_orca":
+		return ProviderConfigIdVulnerabilitiesOrca, nil
 	case "vulnerabilities_pentera":
 		return ProviderConfigIdVulnerabilitiesPentera, nil
 	case "vulnerabilities_qualys_cloud":
@@ -49333,6 +49510,125 @@ func (v *VulnerabilitiesNucleus) MarshalJSON() ([]byte, error) {
 }
 
 func (v *VulnerabilitiesNucleus) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
+// Configuration for Orca Security as a Vulnerabilities Provider.
+var (
+	vulnerabilitiesOrcaFieldCredential = big.NewInt(1 << 0)
+	vulnerabilitiesOrcaFieldRegion     = big.NewInt(1 << 1)
+	vulnerabilitiesOrcaFieldUrl        = big.NewInt(1 << 2)
+)
+
+type VulnerabilitiesOrca struct {
+	Credential *OrcaCredential `json:"credential" url:"credential"`
+	// The Orca region your account is hosted in.
+	Region OrcaRegion `json:"region" url:"region"`
+	// Base URL override for custom or proxied environments. When set, the region field is ignored.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *VulnerabilitiesOrca) GetCredential() *OrcaCredential {
+	if v == nil {
+		return nil
+	}
+	return v.Credential
+}
+
+func (v *VulnerabilitiesOrca) GetRegion() OrcaRegion {
+	if v == nil {
+		return ""
+	}
+	return v.Region
+}
+
+func (v *VulnerabilitiesOrca) GetUrl() *string {
+	if v == nil {
+		return nil
+	}
+	return v.Url
+}
+
+func (v *VulnerabilitiesOrca) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *VulnerabilitiesOrca) require(field *big.Int) {
+	if v.explicitFields == nil {
+		v.explicitFields = big.NewInt(0)
+	}
+	v.explicitFields.Or(v.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VulnerabilitiesOrca) SetCredential(credential *OrcaCredential) {
+	v.Credential = credential
+	v.require(vulnerabilitiesOrcaFieldCredential)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VulnerabilitiesOrca) SetRegion(region OrcaRegion) {
+	v.Region = region
+	v.require(vulnerabilitiesOrcaFieldRegion)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VulnerabilitiesOrca) SetUrl(url *string) {
+	v.Url = url
+	v.require(vulnerabilitiesOrcaFieldUrl)
+}
+
+func (v *VulnerabilitiesOrca) UnmarshalJSON(data []byte) error {
+	type unmarshaler VulnerabilitiesOrca
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*v = VulnerabilitiesOrca(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	v.rawJSON = nil
+	return nil
+}
+
+func (v *VulnerabilitiesOrca) MarshalJSON() ([]byte, error) {
+	type embed VulnerabilitiesOrca
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *VulnerabilitiesOrca) String() string {
 	if v == nil {
 		return "<nil>"
 	}

@@ -240,6 +240,7 @@ var (
 	queryDevicesRequestFieldFilter         = big.NewInt(1 << 3)
 	queryDevicesRequestFieldOrder          = big.NewInt(1 << 4)
 	queryDevicesRequestFieldIncludeRawData = big.NewInt(1 << 5)
+	queryDevicesRequestFieldBulk           = big.NewInt(1 << 6)
 )
 
 type QueryDevicesRequest struct {
@@ -257,6 +258,8 @@ type QueryDevicesRequest struct {
 	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+	// Retrieve the full result set through the provider's bulk export, when it has one. Results are unordered, and the first responses may be empty with `status` set to `PENDING` while the export is prepared; repeat the request with the returned `cursor`. Providers without a bulk export ignore this parameter. Defaults to `false`.
+	Bulk *bool `json:"-" url:"bulk,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -311,6 +314,13 @@ func (q *QueryDevicesRequest) SetIncludeRawData(includeRawData *bool) {
 	q.require(queryDevicesRequestFieldIncludeRawData)
 }
 
+// SetBulk sets the Bulk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryDevicesRequest) SetBulk(bulk *bool) {
+	q.Bulk = bulk
+	q.require(queryDevicesRequestFieldBulk)
+}
+
 var (
 	querySoftwareInventoryRequestFieldMeta           = big.NewInt(1 << 0)
 	querySoftwareInventoryRequestFieldLimit          = big.NewInt(1 << 1)
@@ -318,6 +328,7 @@ var (
 	querySoftwareInventoryRequestFieldFilter         = big.NewInt(1 << 3)
 	querySoftwareInventoryRequestFieldOrder          = big.NewInt(1 << 4)
 	querySoftwareInventoryRequestFieldIncludeRawData = big.NewInt(1 << 5)
+	querySoftwareInventoryRequestFieldBulk           = big.NewInt(1 << 6)
 )
 
 type QuerySoftwareInventoryRequest struct {
@@ -335,6 +346,8 @@ type QuerySoftwareInventoryRequest struct {
 	Order *string `json:"-" url:"order,omitempty"`
 	// Include the raw data from the provider in the response. Defaults to `false`.
 	IncludeRawData *bool `json:"-" url:"include_raw_data,omitempty"`
+	// Retrieve the full result set through the provider's bulk export, when it has one. Results are unordered, and the first responses may be empty with `status` set to `PENDING` while the export is prepared; repeat the request with the returned `cursor`. Providers without a bulk export ignore this parameter. Defaults to `false`.
+	Bulk *bool `json:"-" url:"bulk,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -387,6 +400,13 @@ func (q *QuerySoftwareInventoryRequest) SetOrder(order *string) {
 func (q *QuerySoftwareInventoryRequest) SetIncludeRawData(includeRawData *bool) {
 	q.IncludeRawData = includeRawData
 	q.require(querySoftwareInventoryRequestFieldIncludeRawData)
+}
+
+// SetBulk sets the Bulk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySoftwareInventoryRequest) SetBulk(bulk *bool) {
+	q.Bulk = bulk
+	q.require(querySoftwareInventoryRequestFieldBulk)
 }
 
 var (
@@ -1328,7 +1348,8 @@ var (
 	queryDevicesResponseFieldMessages = big.NewInt(1 << 0)
 	queryDevicesResponseFieldMeta     = big.NewInt(1 << 1)
 	queryDevicesResponseFieldCursor   = big.NewInt(1 << 2)
-	queryDevicesResponseFieldResult   = big.NewInt(1 << 3)
+	queryDevicesResponseFieldStatus   = big.NewInt(1 << 3)
+	queryDevicesResponseFieldResult   = big.NewInt(1 << 4)
 )
 
 type QueryDevicesResponse struct {
@@ -1337,8 +1358,10 @@ type QueryDevicesResponse struct {
 	// Various metadata about the results organized by group, then type, then field.
 	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
 	// Cursor to use to retrieve the next page of results
-	Cursor string   `json:"cursor" url:"cursor"`
-	Result []Device `json:"result" url:"result"`
+	Cursor string `json:"cursor" url:"cursor"`
+	// Set only on a `bulk` request: `PENDING` while the provider is still preparing results; repeat the request with the returned `cursor`. Absent once results are returned, and on every request that is not `bulk`.
+	Status *QueryStatus `json:"status,omitempty" url:"status,omitempty"`
+	Result []Device     `json:"result" url:"result"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1366,6 +1389,13 @@ func (q *QueryDevicesResponse) GetCursor() string {
 		return ""
 	}
 	return q.Cursor
+}
+
+func (q *QueryDevicesResponse) GetStatus() *QueryStatus {
+	if q == nil {
+		return nil
+	}
+	return q.Status
 }
 
 func (q *QueryDevicesResponse) GetResult() []Device {
@@ -1408,6 +1438,13 @@ func (q *QueryDevicesResponse) SetMeta(meta *MetaResponse) {
 func (q *QueryDevicesResponse) SetCursor(cursor string) {
 	q.Cursor = cursor
 	q.require(queryDevicesResponseFieldCursor)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QueryDevicesResponse) SetStatus(status *QueryStatus) {
+	q.Status = status
+	q.require(queryDevicesResponseFieldStatus)
 }
 
 // SetResult sets the Result field and marks it as non-optional;
@@ -1463,7 +1500,8 @@ var (
 	querySoftwareInventoryResponseFieldMessages = big.NewInt(1 << 0)
 	querySoftwareInventoryResponseFieldMeta     = big.NewInt(1 << 1)
 	querySoftwareInventoryResponseFieldCursor   = big.NewInt(1 << 2)
-	querySoftwareInventoryResponseFieldResult   = big.NewInt(1 << 3)
+	querySoftwareInventoryResponseFieldStatus   = big.NewInt(1 << 3)
+	querySoftwareInventoryResponseFieldResult   = big.NewInt(1 << 4)
 )
 
 type QuerySoftwareInventoryResponse struct {
@@ -1472,7 +1510,9 @@ type QuerySoftwareInventoryResponse struct {
 	// Various metadata about the results organized by group, then type, then field.
 	Meta *MetaResponse `json:"meta,omitempty" url:"meta,omitempty"`
 	// Cursor to use to retrieve the next page of results
-	Cursor string              `json:"cursor" url:"cursor"`
+	Cursor string `json:"cursor" url:"cursor"`
+	// Set only on a `bulk` request: `PENDING` while the provider is still preparing results; repeat the request with the returned `cursor`. Absent once results are returned, and on every request that is not `bulk`.
+	Status *QueryStatus        `json:"status,omitempty" url:"status,omitempty"`
 	Result []SoftwareInventory `json:"result" url:"result"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1501,6 +1541,13 @@ func (q *QuerySoftwareInventoryResponse) GetCursor() string {
 		return ""
 	}
 	return q.Cursor
+}
+
+func (q *QuerySoftwareInventoryResponse) GetStatus() *QueryStatus {
+	if q == nil {
+		return nil
+	}
+	return q.Status
 }
 
 func (q *QuerySoftwareInventoryResponse) GetResult() []SoftwareInventory {
@@ -1543,6 +1590,13 @@ func (q *QuerySoftwareInventoryResponse) SetMeta(meta *MetaResponse) {
 func (q *QuerySoftwareInventoryResponse) SetCursor(cursor string) {
 	q.Cursor = cursor
 	q.require(querySoftwareInventoryResponseFieldCursor)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuerySoftwareInventoryResponse) SetStatus(status *QueryStatus) {
+	q.Status = status
+	q.require(querySoftwareInventoryResponseFieldStatus)
 }
 
 // SetResult sets the Result field and marks it as non-optional;
