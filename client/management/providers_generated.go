@@ -3333,6 +3333,127 @@ func (a *AssetsJupiterOne) String() string {
 	return fmt.Sprintf("%#v", a)
 }
 
+// Configuration for Lansweeper as an asset management provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/lansweeper-assets-setup)
+var (
+	assetsLansweeperFieldCredential = big.NewInt(1 << 0)
+	assetsLansweeperFieldSiteId     = big.NewInt(1 << 1)
+	assetsLansweeperFieldUrl        = big.NewInt(1 << 2)
+)
+
+type AssetsLansweeper struct {
+	Credential *LansweeperCredential `json:"credential" url:"credential"`
+	// The ID of the Lansweeper site to read. Leave it empty when the token can access a single site.
+	SiteId *string `json:"site_id,omitempty" url:"site_id,omitempty"`
+	// Base URL for the Lansweeper Data API.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AssetsLansweeper) GetCredential() *LansweeperCredential {
+	if a == nil {
+		return nil
+	}
+	return a.Credential
+}
+
+func (a *AssetsLansweeper) GetSiteId() *string {
+	if a == nil {
+		return nil
+	}
+	return a.SiteId
+}
+
+func (a *AssetsLansweeper) GetUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Url
+}
+
+func (a *AssetsLansweeper) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AssetsLansweeper) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsLansweeper) SetCredential(credential *LansweeperCredential) {
+	a.Credential = credential
+	a.require(assetsLansweeperFieldCredential)
+}
+
+// SetSiteId sets the SiteId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsLansweeper) SetSiteId(siteId *string) {
+	a.SiteId = siteId
+	a.require(assetsLansweeperFieldSiteId)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AssetsLansweeper) SetUrl(url *string) {
+	a.Url = url
+	a.require(assetsLansweeperFieldUrl)
+}
+
+func (a *AssetsLansweeper) UnmarshalJSON(data []byte) error {
+	type unmarshaler AssetsLansweeper
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AssetsLansweeper(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = nil
+	return nil
+}
+
+func (a *AssetsLansweeper) MarshalJSON() ([]byte, error) {
+	type embed AssetsLansweeper
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AssetsLansweeper) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
 // Configuration for Nozomi Vantage.
 //
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/nozomi-vantage-setup)
@@ -23143,6 +23264,143 @@ func (k KnowBe4Region) Ptr() *KnowBe4Region {
 	return &k
 }
 
+type LansweeperCredential struct {
+	Type string
+	// A Lansweeper Personal Access Token with access to the site.
+	Token *TokenCredential
+	// Reference to existing Personal Access Token.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (l *LansweeperCredential) GetType() string {
+	if l == nil {
+		return ""
+	}
+	return l.Type
+}
+
+func (l *LansweeperCredential) GetToken() *TokenCredential {
+	if l == nil {
+		return nil
+	}
+	return l.Token
+}
+
+func (l *LansweeperCredential) GetTokenId() TokenCredentialId {
+	if l == nil {
+		return ""
+	}
+	return l.TokenId
+}
+
+func (l *LansweeperCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	l.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", l)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		l.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		l.TokenId = valueUnmarshaler.TokenId
+	}
+	l.rawJSON = nil
+	return nil
+}
+
+func (l LansweeperCredential) MarshalJSON() ([]byte, error) {
+	if err := l.validate(); err != nil {
+		return nil, err
+	}
+	if l.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(l.Token, "type", "token")
+	}
+	if l.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: l.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(l.rawJSON) > 0 {
+		return l.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", l)
+}
+
+type LansweeperCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (l *LansweeperCredential) Accept(visitor LansweeperCredentialVisitor) error {
+	if l.Token != nil {
+		return visitor.VisitToken(l.Token)
+	}
+	if l.TokenId != "" {
+		return visitor.VisitTokenId(l.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", l)
+}
+
+func (l *LansweeperCredential) validate() error {
+	if l == nil {
+		return fmt.Errorf("type %T is nil", l)
+	}
+	var fields []string
+	if l.Token != nil {
+		fields = append(fields, "token")
+	}
+	if l.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if l.Type != "" {
+			if len(l.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", l, l.Type)
+		}
+		return fmt.Errorf("type %T is empty", l)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", l, fields)
+	}
+	if l.Type != "" {
+		field := fields[0]
+		if l.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				l,
+				l.Type,
+				l,
+			)
+		}
+	}
+	return nil
+}
+
 type LinearCredential struct {
 	Type string
 	// A personal API key.
@@ -27923,6 +28181,10 @@ type ProviderConfig struct {
 	AssetsIvantiNeuronsMock *AssetsIvantiNeuronsMock
 	// Configuration for the JupiterOne Assets Provider
 	AssetsJupiterone *AssetsJupiterOne
+	// Configuration for Lansweeper as an asset management provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/lansweeper-assets-setup)
+	AssetsLansweeper *AssetsLansweeper
 	// Configuration for Nozomi Vantage.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/nozomi-vantage-setup)
@@ -28715,6 +28977,13 @@ func (p *ProviderConfig) GetAssetsJupiterone() *AssetsJupiterOne {
 		return nil
 	}
 	return p.AssetsJupiterone
+}
+
+func (p *ProviderConfig) GetAssetsLansweeper() *AssetsLansweeper {
+	if p == nil {
+		return nil
+	}
+	return p.AssetsLansweeper
 }
 
 func (p *ProviderConfig) GetAssetsNozomiVantage() *AssetsNozomiVantage {
@@ -30175,6 +30444,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.AssetsJupiterone = value
+	case "assets_lansweeper":
+		value := new(AssetsLansweeper)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.AssetsLansweeper = value
 	case "assets_nozomi_vantage":
 		value := new(AssetsNozomiVantage)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -31372,6 +31647,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.AssetsJupiterone != nil {
 		return internal.MarshalJSONWithExtraProperty(p.AssetsJupiterone, "type", "assets_jupiterone")
 	}
+	if p.AssetsLansweeper != nil {
+		return internal.MarshalJSONWithExtraProperty(p.AssetsLansweeper, "type", "assets_lansweeper")
+	}
 	if p.AssetsNozomiVantage != nil {
 		return internal.MarshalJSONWithExtraProperty(p.AssetsNozomiVantage, "type", "assets_nozomi_vantage")
 	}
@@ -31961,6 +32239,7 @@ type ProviderConfigVisitor interface {
 	VisitAssetsIvantiNeurons(*AssetsIvantiNeurons) error
 	VisitAssetsIvantiNeuronsMock(*AssetsIvantiNeuronsMock) error
 	VisitAssetsJupiterone(*AssetsJupiterOne) error
+	VisitAssetsLansweeper(*AssetsLansweeper) error
 	VisitAssetsNozomiVantage(*AssetsNozomiVantage) error
 	VisitAssetsNozomiVantageMock(*AssetsNozomiVantageMock) error
 	VisitAssetsOrca(*AssetsOrca) error
@@ -32221,6 +32500,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.AssetsJupiterone != nil {
 		return visitor.VisitAssetsJupiterone(p.AssetsJupiterone)
+	}
+	if p.AssetsLansweeper != nil {
+		return visitor.VisitAssetsLansweeper(p.AssetsLansweeper)
 	}
 	if p.AssetsNozomiVantage != nil {
 		return visitor.VisitAssetsNozomiVantage(p.AssetsNozomiVantage)
@@ -32860,6 +33142,9 @@ func (p *ProviderConfig) validate() error {
 	if p.AssetsJupiterone != nil {
 		fields = append(fields, "assets_jupiterone")
 	}
+	if p.AssetsLansweeper != nil {
+		fields = append(fields, "assets_lansweeper")
+	}
 	if p.AssetsNozomiVantage != nil {
 		fields = append(fields, "assets_nozomi_vantage")
 	}
@@ -33496,6 +33781,8 @@ const (
 	ProviderConfigIdAssetsIvantiNeuronsMock ProviderConfigId = "assets_ivanti_neurons_mock"
 	// JupiterOne
 	ProviderConfigIdAssetsJupiterOne ProviderConfigId = "assets_jupiterone"
+	// Lansweeper
+	ProviderConfigIdAssetsLansweeper ProviderConfigId = "assets_lansweeper"
 	// Nozomi Vantage
 	ProviderConfigIdAssetsNozomiVantage ProviderConfigId = "assets_nozomi_vantage"
 	// [MOCK] Nozomi Vantage
@@ -33922,6 +34209,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdAssetsIvantiNeuronsMock, nil
 	case "assets_jupiterone":
 		return ProviderConfigIdAssetsJupiterOne, nil
+	case "assets_lansweeper":
+		return ProviderConfigIdAssetsLansweeper, nil
 	case "assets_nozomi_vantage":
 		return ProviderConfigIdAssetsNozomiVantage, nil
 	case "assets_nozomi_vantage_mock":
