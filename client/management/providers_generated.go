@@ -21140,6 +21140,108 @@ func (i *IdentityPingOneMock) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
+// Configuration for Rippling as an Identity provider.
+var (
+	identityRipplingFieldCredential = big.NewInt(1 << 0)
+	identityRipplingFieldUrl        = big.NewInt(1 << 1)
+)
+
+type IdentityRippling struct {
+	Credential *RipplingCredential `json:"credential" url:"credential"`
+	// Base URL override for custom or proxied environments.
+	Url *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *IdentityRippling) GetCredential() *RipplingCredential {
+	if i == nil {
+		return nil
+	}
+	return i.Credential
+}
+
+func (i *IdentityRippling) GetUrl() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Url
+}
+
+func (i *IdentityRippling) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *IdentityRippling) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityRippling) SetCredential(credential *RipplingCredential) {
+	i.Credential = credential
+	i.require(identityRipplingFieldCredential)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IdentityRippling) SetUrl(url *string) {
+	i.Url = url
+	i.require(identityRipplingFieldUrl)
+}
+
+func (i *IdentityRippling) UnmarshalJSON(data []byte) error {
+	type unmarshaler IdentityRippling
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = IdentityRippling(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = nil
+	return nil
+}
+
+func (i *IdentityRippling) MarshalJSON() ([]byte, error) {
+	type embed IdentityRippling
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *IdentityRippling) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
 // Configuration for Workday Identity.
 //
 // [Configuration guide](https://docs.synqly.com/guides/provider-configuration/workday-identity-setup)
@@ -27934,6 +28036,8 @@ type ProviderConfig struct {
 	IdentityPingone *IdentityPingOne
 	// Configuration for [MOCK] PingOne Cloud Platform.
 	IdentityPingoneMock *IdentityPingOneMock
+	// Configuration for Rippling as an Identity provider.
+	IdentityRippling *IdentityRippling
 	// Configuration for Workday Identity.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/workday-identity-setup)
@@ -29025,6 +29129,13 @@ func (p *ProviderConfig) GetIdentityPingoneMock() *IdentityPingOneMock {
 		return nil
 	}
 	return p.IdentityPingoneMock
+}
+
+func (p *ProviderConfig) GetIdentityRippling() *IdentityRippling {
+	if p == nil {
+		return nil
+	}
+	return p.IdentityRippling
 }
 
 func (p *ProviderConfig) GetIdentityWorkday() *IdentityWorkday {
@@ -30392,6 +30503,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.IdentityPingoneMock = value
+	case "identity_rippling":
+		value := new(IdentityRippling)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.IdentityRippling = value
 	case "identity_workday":
 		value := new(IdentityWorkday)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -31340,6 +31457,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.IdentityPingoneMock != nil {
 		return internal.MarshalJSONWithExtraProperty(p.IdentityPingoneMock, "type", "identity_pingone_mock")
 	}
+	if p.IdentityRippling != nil {
+		return internal.MarshalJSONWithExtraProperty(p.IdentityRippling, "type", "identity_rippling")
+	}
 	if p.IdentityWorkday != nil {
 		return internal.MarshalJSONWithExtraProperty(p.IdentityWorkday, "type", "identity_workday")
 	}
@@ -31765,6 +31885,7 @@ type ProviderConfigVisitor interface {
 	VisitIdentityOpenaiPlatform(*IdentityOpenAiPlatform) error
 	VisitIdentityPingone(*IdentityPingOne) error
 	VisitIdentityPingoneMock(*IdentityPingOneMock) error
+	VisitIdentityRippling(*IdentityRippling) error
 	VisitIdentityWorkday(*IdentityWorkday) error
 	VisitIncidentresponseIncidentio(*IncidentResponseIncidentIo) error
 	VisitIncidentresponsePagerduty(*IncidentResponsePagerDuty) error
@@ -32181,6 +32302,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.IdentityPingoneMock != nil {
 		return visitor.VisitIdentityPingoneMock(p.IdentityPingoneMock)
+	}
+	if p.IdentityRippling != nil {
+		return visitor.VisitIdentityRippling(p.IdentityRippling)
 	}
 	if p.IdentityWorkday != nil {
 		return visitor.VisitIdentityWorkday(p.IdentityWorkday)
@@ -32814,6 +32938,9 @@ func (p *ProviderConfig) validate() error {
 	if p.IdentityPingoneMock != nil {
 		fields = append(fields, "identity_pingone_mock")
 	}
+	if p.IdentityRippling != nil {
+		fields = append(fields, "identity_rippling")
+	}
 	if p.IdentityWorkday != nil {
 		fields = append(fields, "identity_workday")
 	}
@@ -33365,6 +33492,8 @@ const (
 	ProviderConfigIdIdentityPingOne ProviderConfigId = "identity_pingone"
 	// [MOCK] PingOne Cloud Platform
 	ProviderConfigIdIdentityPingOneMock ProviderConfigId = "identity_pingone_mock"
+	// Rippling
+	ProviderConfigIdIdentityRippling ProviderConfigId = "identity_rippling"
 	// Workday Identity
 	ProviderConfigIdIdentityWorkday ProviderConfigId = "identity_workday"
 	// incident.io
@@ -33787,6 +33916,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdIdentityPingOne, nil
 	case "identity_pingone_mock":
 		return ProviderConfigIdIdentityPingOneMock, nil
+	case "identity_rippling":
+		return ProviderConfigIdIdentityRippling, nil
 	case "identity_workday":
 		return ProviderConfigIdIdentityWorkday, nil
 	case "incidentresponse_incidentio":
@@ -34383,6 +34514,143 @@ func (r *Rapid7InsightCloudCredential) Accept(visitor Rapid7InsightCloudCredenti
 }
 
 func (r *Rapid7InsightCloudCredential) validate() error {
+	if r == nil {
+		return fmt.Errorf("type %T is nil", r)
+	}
+	var fields []string
+	if r.Token != nil {
+		fields = append(fields, "token")
+	}
+	if r.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if r.Type != "" {
+			if len(r.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", r, r.Type)
+		}
+		return fmt.Errorf("type %T is empty", r)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", r, fields)
+	}
+	if r.Type != "" {
+		field := fields[0]
+		if r.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				r,
+				r.Type,
+				r,
+			)
+		}
+	}
+	return nil
+}
+
+type RipplingCredential struct {
+	Type string
+	// A Rippling API token.
+	Token *TokenCredential
+	// Reference to existing Token.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (r *RipplingCredential) GetType() string {
+	if r == nil {
+		return ""
+	}
+	return r.Type
+}
+
+func (r *RipplingCredential) GetToken() *TokenCredential {
+	if r == nil {
+		return nil
+	}
+	return r.Token
+}
+
+func (r *RipplingCredential) GetTokenId() TokenCredentialId {
+	if r == nil {
+		return ""
+	}
+	return r.TokenId
+}
+
+func (r *RipplingCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	r.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", r)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		r.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		r.TokenId = valueUnmarshaler.TokenId
+	}
+	r.rawJSON = nil
+	return nil
+}
+
+func (r RipplingCredential) MarshalJSON() ([]byte, error) {
+	if err := r.validate(); err != nil {
+		return nil, err
+	}
+	if r.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(r.Token, "type", "token")
+	}
+	if r.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: r.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(r.rawJSON) > 0 {
+		return r.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+type RipplingCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (r *RipplingCredential) Accept(visitor RipplingCredentialVisitor) error {
+	if r.Token != nil {
+		return visitor.VisitToken(r.Token)
+	}
+	if r.TokenId != "" {
+		return visitor.VisitTokenId(r.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+func (r *RipplingCredential) validate() error {
 	if r == nil {
 		return fmt.Errorf("type %T is nil", r)
 	}
