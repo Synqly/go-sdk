@@ -15877,6 +15877,143 @@ func (f *FreshdeskCredential) validate() error {
 	return nil
 }
 
+type FreshserviceCredential struct {
+	Type string
+	// The API key of a Freshservice agent that has API access enabled.
+	Token *TokenCredential
+	// Reference to existing API Key.
+	TokenId TokenCredentialId
+
+	rawJSON json.RawMessage
+}
+
+func (f *FreshserviceCredential) GetType() string {
+	if f == nil {
+		return ""
+	}
+	return f.Type
+}
+
+func (f *FreshserviceCredential) GetToken() *TokenCredential {
+	if f == nil {
+		return nil
+	}
+	return f.Token
+}
+
+func (f *FreshserviceCredential) GetTokenId() TokenCredentialId {
+	if f == nil {
+		return ""
+	}
+	return f.TokenId
+}
+
+func (f *FreshserviceCredential) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	f.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", f)
+	}
+	switch unmarshaler.Type {
+	case "token":
+		value := new(TokenCredential)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		f.Token = value
+	case "token_id":
+		var valueUnmarshaler struct {
+			TokenId TokenCredentialId `json:"value"`
+		}
+		if err := json.Unmarshal(data, &valueUnmarshaler); err != nil {
+			return err
+		}
+		f.TokenId = valueUnmarshaler.TokenId
+	}
+	f.rawJSON = nil
+	return nil
+}
+
+func (f FreshserviceCredential) MarshalJSON() ([]byte, error) {
+	if err := f.validate(); err != nil {
+		return nil, err
+	}
+	if f.Token != nil {
+		return internal.MarshalJSONWithExtraProperty(f.Token, "type", "token")
+	}
+	if f.TokenId != "" {
+		var marshaler = struct {
+			Type    string            `json:"type"`
+			TokenId TokenCredentialId `json:"value"`
+		}{
+			Type:    "token_id",
+			TokenId: f.TokenId,
+		}
+		return json.Marshal(marshaler)
+	}
+	if len(f.rawJSON) > 0 {
+		return f.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", f)
+}
+
+type FreshserviceCredentialVisitor interface {
+	VisitToken(*TokenCredential) error
+	VisitTokenId(TokenCredentialId) error
+}
+
+func (f *FreshserviceCredential) Accept(visitor FreshserviceCredentialVisitor) error {
+	if f.Token != nil {
+		return visitor.VisitToken(f.Token)
+	}
+	if f.TokenId != "" {
+		return visitor.VisitTokenId(f.TokenId)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", f)
+}
+
+func (f *FreshserviceCredential) validate() error {
+	if f == nil {
+		return fmt.Errorf("type %T is nil", f)
+	}
+	var fields []string
+	if f.Token != nil {
+		fields = append(fields, "token")
+	}
+	if f.TokenId != "" {
+		fields = append(fields, "token_id")
+	}
+	if len(fields) == 0 {
+		if f.Type != "" {
+			if len(f.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", f, f.Type)
+		}
+		return fmt.Errorf("type %T is empty", f)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", f, fields)
+	}
+	if f.Type != "" {
+		field := fields[0]
+		if f.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				f,
+				f.Type,
+				f,
+			)
+		}
+	}
+	return nil
+}
+
 type GcsCredential struct {
 	Type string
 	// AWS like credential that stores [hash-based message authentication code (HMAC) keys](https://cloud.google.com/storage/docs/authentication/hmackeys) with write access to the GCS bucket.
@@ -28277,6 +28414,8 @@ type ProviderConfig struct {
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/freshdesk-ticketing-setup)
 	TicketingFreshdesk *TicketingFreshdesk
+	// Configuration for the Freshservice ticketing provider.
+	TicketingFreshservice *TicketingFreshservice
 	// Configuration for GitHub Issues as a ticketing provider.
 	TicketingGithub *TicketingGitHub
 	// Configuration for the Ivanti Neurons Ticketing Provider
@@ -29607,6 +29746,13 @@ func (p *ProviderConfig) GetTicketingFreshdesk() *TicketingFreshdesk {
 	return p.TicketingFreshdesk
 }
 
+func (p *ProviderConfig) GetTicketingFreshservice() *TicketingFreshservice {
+	if p == nil {
+		return nil
+	}
+	return p.TicketingFreshservice
+}
+
 func (p *ProviderConfig) GetTicketingGithub() *TicketingGitHub {
 	if p == nil {
 		return nil
@@ -30911,6 +31057,12 @@ func (p *ProviderConfig) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.TicketingFreshdesk = value
+	case "ticketing_freshservice":
+		value := new(TicketingFreshservice)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.TicketingFreshservice = value
 	case "ticketing_github":
 		value := new(TicketingGitHub)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -31661,6 +31813,9 @@ func (p ProviderConfig) MarshalJSON() ([]byte, error) {
 	if p.TicketingFreshdesk != nil {
 		return internal.MarshalJSONWithExtraProperty(p.TicketingFreshdesk, "type", "ticketing_freshdesk")
 	}
+	if p.TicketingFreshservice != nil {
+		return internal.MarshalJSONWithExtraProperty(p.TicketingFreshservice, "type", "ticketing_freshservice")
+	}
 	if p.TicketingGithub != nil {
 		return internal.MarshalJSONWithExtraProperty(p.TicketingGithub, "type", "ticketing_github")
 	}
@@ -31953,6 +32108,7 @@ type ProviderConfigVisitor interface {
 	VisitTicketingAzureDevops(*TicketingAzureDevOps) error
 	VisitTicketingBmchelix(*TicketingBmchelix) error
 	VisitTicketingFreshdesk(*TicketingFreshdesk) error
+	VisitTicketingFreshservice(*TicketingFreshservice) error
 	VisitTicketingGithub(*TicketingGitHub) error
 	VisitTicketingIvanti(*TicketingIvanti) error
 	VisitTicketingIvantiMock(*TicketingIvantiMock) error
@@ -32506,6 +32662,9 @@ func (p *ProviderConfig) Accept(visitor ProviderConfigVisitor) error {
 	}
 	if p.TicketingFreshdesk != nil {
 		return visitor.VisitTicketingFreshdesk(p.TicketingFreshdesk)
+	}
+	if p.TicketingFreshservice != nil {
+		return visitor.VisitTicketingFreshservice(p.TicketingFreshservice)
 	}
 	if p.TicketingGithub != nil {
 		return visitor.VisitTicketingGithub(p.TicketingGithub)
@@ -33142,6 +33301,9 @@ func (p *ProviderConfig) validate() error {
 	if p.TicketingFreshdesk != nil {
 		fields = append(fields, "ticketing_freshdesk")
 	}
+	if p.TicketingFreshservice != nil {
+		fields = append(fields, "ticketing_freshservice")
+	}
 	if p.TicketingGithub != nil {
 		fields = append(fields, "ticketing_github")
 	}
@@ -33628,6 +33790,8 @@ const (
 	ProviderConfigIdTicketingBmchelix ProviderConfigId = "ticketing_bmchelix"
 	// Freshdesk
 	ProviderConfigIdTicketingFreshdesk ProviderConfigId = "ticketing_freshdesk"
+	// Freshservice
+	ProviderConfigIdTicketingFreshservice ProviderConfigId = "ticketing_freshservice"
 	// GitHub Issues
 	ProviderConfigIdTicketingGitHub ProviderConfigId = "ticketing_github"
 	// Ivanti Neurons Ticketing
@@ -34052,6 +34216,8 @@ func NewProviderConfigIdFromString(s string) (ProviderConfigId, error) {
 		return ProviderConfigIdTicketingBmchelix, nil
 	case "ticketing_freshdesk":
 		return ProviderConfigIdTicketingFreshdesk, nil
+	case "ticketing_freshservice":
+		return ProviderConfigIdTicketingFreshservice, nil
 	case "ticketing_github":
 		return ProviderConfigIdTicketingGitHub, nil
 	case "ticketing_ivanti":
@@ -45442,6 +45608,125 @@ func (t *TicketingFreshdesk) MarshalJSON() ([]byte, error) {
 }
 
 func (t *TicketingFreshdesk) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+// Configuration for the Freshservice ticketing provider.
+var (
+	ticketingFreshserviceFieldCredential     = big.NewInt(1 << 0)
+	ticketingFreshserviceFieldDefaultContact = big.NewInt(1 << 1)
+	ticketingFreshserviceFieldUrl            = big.NewInt(1 << 2)
+)
+
+type TicketingFreshservice struct {
+	Credential *FreshserviceCredential `json:"credential" url:"credential"`
+	// Email address or requester ID used as the ticket contact when a new ticket does not name one. If not set, every new ticket must name a contact.
+	DefaultContact *string `json:"default_contact,omitempty" url:"default_contact,omitempty"`
+	// Base URL of your Freshservice account.
+	Url string `json:"url" url:"url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TicketingFreshservice) GetCredential() *FreshserviceCredential {
+	if t == nil {
+		return nil
+	}
+	return t.Credential
+}
+
+func (t *TicketingFreshservice) GetDefaultContact() *string {
+	if t == nil {
+		return nil
+	}
+	return t.DefaultContact
+}
+
+func (t *TicketingFreshservice) GetUrl() string {
+	if t == nil {
+		return ""
+	}
+	return t.Url
+}
+
+func (t *TicketingFreshservice) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TicketingFreshservice) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetCredential sets the Credential field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TicketingFreshservice) SetCredential(credential *FreshserviceCredential) {
+	t.Credential = credential
+	t.require(ticketingFreshserviceFieldCredential)
+}
+
+// SetDefaultContact sets the DefaultContact field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TicketingFreshservice) SetDefaultContact(defaultContact *string) {
+	t.DefaultContact = defaultContact
+	t.require(ticketingFreshserviceFieldDefaultContact)
+}
+
+// SetUrl sets the Url field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TicketingFreshservice) SetUrl(url string) {
+	t.Url = url
+	t.require(ticketingFreshserviceFieldUrl)
+}
+
+func (t *TicketingFreshservice) UnmarshalJSON(data []byte) error {
+	type unmarshaler TicketingFreshservice
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TicketingFreshservice(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = nil
+	return nil
+}
+
+func (t *TicketingFreshservice) MarshalJSON() ([]byte, error) {
+	type embed TicketingFreshservice
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TicketingFreshservice) String() string {
 	if t == nil {
 		return "<nil>"
 	}
