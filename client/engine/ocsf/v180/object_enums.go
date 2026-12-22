@@ -2642,6 +2642,48 @@ const UnmannedSystemOperatingArea_Type_DynamicLocation UnmannedSystemOperatingAr
 // Other. The type is not mapped. See the <code>type</code> attribute, which contains a data source specific value.
 const UnmannedSystemOperatingArea_Type_Other UnmannedSystemOperatingAreaTypeId = 99
 
+// UnresolvedConditionReasonId Values
+// Reason ID. The normalized reason the condition is unresolved.
+
+// Unknown. The reason is unknown.
+const UnresolvedCondition_Reason_Unknown UnresolvedConditionReasonId = 0
+// FQDN. The condition names a domain, whose addresses are looked up as traffic arrives.
+const UnresolvedCondition_Reason_FQDN UnresolvedConditionReasonId = 1
+// Geolocation. The condition names a country, a continent or another geographic area.
+const UnresolvedCondition_Reason_Geolocation UnresolvedConditionReasonId = 2
+// DynamicObject. The condition names a set of addresses the source fills in at run time.
+const UnresolvedCondition_Reason_DynamicObject UnresolvedConditionReasonId = 3
+// WildcardMask. The condition is an address with a mask that no CIDR can express.
+const UnresolvedCondition_Reason_WildcardMask UnresolvedConditionReasonId = 4
+// DeviceOverride. The condition names an object whose value differs between the devices the rule applies to.
+const UnresolvedCondition_Reason_DeviceOverride UnresolvedConditionReasonId = 5
+// UnreadableObject. The condition names an object whose value could not be read.
+const UnresolvedCondition_Reason_UnreadableObject UnresolvedConditionReasonId = 6
+// SourcePort. The condition matches the port traffic comes from.
+const UnresolvedCondition_Reason_SourcePort UnresolvedConditionReasonId = 7
+// ICMPType. The condition matches an ICMP type or code.
+const UnresolvedCondition_Reason_ICMPType UnresolvedConditionReasonId = 8
+// Application. The condition matches the application traffic belongs to.
+const UnresolvedCondition_Reason_Application UnresolvedConditionReasonId = 9
+// URL. The condition matches a URL or a category of URLs.
+const UnresolvedCondition_Reason_URL UnresolvedConditionReasonId = 10
+// VLANTag. The condition matches a VLAN tag.
+const UnresolvedCondition_Reason_VLANTag UnresolvedConditionReasonId = 11
+// User. The condition matches a user or a group of users.
+const UnresolvedCondition_Reason_User UnresolvedConditionReasonId = 12
+// SecurityGroup. The condition matches a security group or a security group tag.
+const UnresolvedCondition_Reason_SecurityGroup UnresolvedConditionReasonId = 13
+// Zone. The condition names a network zone in a form that can't be mapped.
+const UnresolvedCondition_Reason_Zone UnresolvedConditionReasonId = 14
+// TimeRange. The rule applies only during a set time.
+const UnresolvedCondition_Reason_TimeRange UnresolvedConditionReasonId = 15
+// EmptyGroup. The condition names a group with no members.
+const UnresolvedCondition_Reason_EmptyGroup UnresolvedConditionReasonId = 16
+// OverrideNotChecked. The condition names an object whose value may differ between devices, and whether it does could not be checked.
+const UnresolvedCondition_Reason_OverrideNotChecked UnresolvedConditionReasonId = 17
+// Other. The reason is not mapped. See the <code>reason</code> attribute, which contains a data source specific value.
+const UnresolvedCondition_Reason_Other UnresolvedConditionReasonId = 99
+
 // UrlCategoryIds Values
 // Website Categorization IDs. The Website categorization identifiers.
 

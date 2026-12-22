@@ -21590,25 +21590,29 @@ var (
 	firewallRuleFieldDirection          = big.NewInt(1 << 5)
 	firewallRuleFieldDirectionId        = big.NewInt(1 << 6)
 	firewallRuleFieldDstIpRanges        = big.NewInt(1 << 7)
-	firewallRuleFieldDstZones           = big.NewInt(1 << 8)
-	firewallRuleFieldDuration           = big.NewInt(1 << 9)
-	firewallRuleFieldEvaluationPriority = big.NewInt(1 << 10)
-	firewallRuleFieldInspectionPolicies = big.NewInt(1 << 11)
-	firewallRuleFieldIsDisabled         = big.NewInt(1 << 12)
-	firewallRuleFieldIsLoggingEnabled   = big.NewInt(1 << 13)
-	firewallRuleFieldMatchDetails       = big.NewInt(1 << 14)
-	firewallRuleFieldMatchLocation      = big.NewInt(1 << 15)
-	firewallRuleFieldName               = big.NewInt(1 << 16)
-	firewallRuleFieldNotes              = big.NewInt(1 << 17)
-	firewallRuleFieldProtocolPorts      = big.NewInt(1 << 18)
-	firewallRuleFieldRateLimit          = big.NewInt(1 << 19)
-	firewallRuleFieldSensitivity        = big.NewInt(1 << 20)
-	firewallRuleFieldSrcIpRanges        = big.NewInt(1 << 21)
-	firewallRuleFieldSrcZones           = big.NewInt(1 << 22)
-	firewallRuleFieldType               = big.NewInt(1 << 23)
-	firewallRuleFieldUid                = big.NewInt(1 << 24)
-	firewallRuleFieldVersion            = big.NewInt(1 << 25)
-	firewallRuleFieldVpcUid             = big.NewInt(1 << 26)
+	firewallRuleFieldDstObjects         = big.NewInt(1 << 8)
+	firewallRuleFieldDstZones           = big.NewInt(1 << 9)
+	firewallRuleFieldDuration           = big.NewInt(1 << 10)
+	firewallRuleFieldEvaluationPriority = big.NewInt(1 << 11)
+	firewallRuleFieldInspectionPolicies = big.NewInt(1 << 12)
+	firewallRuleFieldIsDisabled         = big.NewInt(1 << 13)
+	firewallRuleFieldIsLoggingEnabled   = big.NewInt(1 << 14)
+	firewallRuleFieldMatchDetails       = big.NewInt(1 << 15)
+	firewallRuleFieldMatchLocation      = big.NewInt(1 << 16)
+	firewallRuleFieldName               = big.NewInt(1 << 17)
+	firewallRuleFieldNotes              = big.NewInt(1 << 18)
+	firewallRuleFieldProtocolPorts      = big.NewInt(1 << 19)
+	firewallRuleFieldRateLimit          = big.NewInt(1 << 20)
+	firewallRuleFieldSensitivity        = big.NewInt(1 << 21)
+	firewallRuleFieldServiceObjects     = big.NewInt(1 << 22)
+	firewallRuleFieldSrcIpRanges        = big.NewInt(1 << 23)
+	firewallRuleFieldSrcObjects         = big.NewInt(1 << 24)
+	firewallRuleFieldSrcZones           = big.NewInt(1 << 25)
+	firewallRuleFieldType               = big.NewInt(1 << 26)
+	firewallRuleFieldUid                = big.NewInt(1 << 27)
+	firewallRuleFieldUnresolved         = big.NewInt(1 << 28)
+	firewallRuleFieldVersion            = big.NewInt(1 << 29)
+	firewallRuleFieldVpcUid             = big.NewInt(1 << 30)
 )
 
 type FirewallRule struct {
@@ -21628,6 +21632,8 @@ type FirewallRule struct {
 	DirectionId *FirewallRuleDirectionId `json:"direction_id,omitempty" url:"direction_id,omitempty"`
 	// The destination IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its destination by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	DstIpRanges []Subnet `json:"dst_ip_ranges,omitempty" url:"dst_ip_ranges,omitempty"`
+	// The named objects, such as addresses and address groups, the rule matches its destination by. Each is a reference, with the object's name, identifier and kind; the addresses they stand for are in <code>dst_ip_ranges</code>, or <code>unresolved</code> says why they are not.
+	DstObjects []*FirewallObject `json:"dst_objects,omitempty" url:"dst_objects,omitempty"`
 	// The network zones a rule matches traffic leaving through. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
 	DstZones []*NetworkZone `json:"dst_zones,omitempty" url:"dst_zones,omitempty"`
 	// The rule response time duration, usually used for challenge completion time.
@@ -21654,14 +21660,20 @@ type FirewallRule struct {
 	RateLimit *int `json:"rate_limit,omitempty" url:"rate_limit,omitempty"`
 	// The sensitivity of the firewall rule in the matched event. For example: HIGH.
 	Sensitivity *string `json:"sensitivity,omitempty" url:"sensitivity,omitempty"`
+	// The named services and service groups the rule takes its protocols and destination ports from. Each is a reference, with the object's name, identifier and kind; what they stand for is in <code>protocol_ports</code>, or <code>unresolved</code> says why it is not.
+	ServiceObjects []*FirewallObject `json:"service_objects,omitempty" url:"service_objects,omitempty"`
 	// The source IP ranges, in CIDR notation, that a rule matches. Absent when the rule matches its source by something other than an IP range, such as a security group, prefix list or network tag; an absent range never means any address. A rule open to every address lists <code>0.0.0.0/0</code> or <code>::/0</code>.
 	SrcIpRanges []Subnet `json:"src_ip_ranges,omitempty" url:"src_ip_ranges,omitempty"`
+	// The named objects, such as addresses and address groups, the rule matches its source by. Each is a reference, with the object's name, identifier and kind; the addresses they stand for are in <code>src_ip_ranges</code>, or <code>unresolved</code> says why they are not.
+	SrcObjects []*FirewallObject `json:"src_objects,omitempty" url:"src_objects,omitempty"`
 	// The network zones a rule matches traffic arriving from. Absent when the rule names no zone, or names one in a form that can't be mapped; an absent value never by itself means any zone.
 	SrcZones []*NetworkZone `json:"src_zones,omitempty" url:"src_zones,omitempty"`
 	// The rule type.
 	Type *string `json:"type,omitempty" url:"type,omitempty"`
 	// The unique identifier of the rule that generated the event.
 	Uid *string `json:"uid,omitempty" url:"uid,omitempty"`
+	// The conditions of the rule that its other attributes do not fully describe, each with the reason. A condition either leaves an attribute out, named in its <code>field</code>, or narrows the rule to less traffic than its attributes describe. Absent when there are none, or when the provider does not report them.
+	Unresolved []*UnresolvedCondition `json:"unresolved,omitempty" url:"unresolved,omitempty"`
 	// The rule version. For example: <code>1.1</code>.
 	Version *string `json:"version,omitempty" url:"version,omitempty"`
 	// The unique identifier of the network the rule is applied to.
@@ -21728,6 +21740,13 @@ func (f *FirewallRule) GetDstIpRanges() []Subnet {
 		return nil
 	}
 	return f.DstIpRanges
+}
+
+func (f *FirewallRule) GetDstObjects() []*FirewallObject {
+	if f == nil {
+		return nil
+	}
+	return f.DstObjects
 }
 
 func (f *FirewallRule) GetDstZones() []*NetworkZone {
@@ -21821,11 +21840,25 @@ func (f *FirewallRule) GetSensitivity() *string {
 	return f.Sensitivity
 }
 
+func (f *FirewallRule) GetServiceObjects() []*FirewallObject {
+	if f == nil {
+		return nil
+	}
+	return f.ServiceObjects
+}
+
 func (f *FirewallRule) GetSrcIpRanges() []Subnet {
 	if f == nil {
 		return nil
 	}
 	return f.SrcIpRanges
+}
+
+func (f *FirewallRule) GetSrcObjects() []*FirewallObject {
+	if f == nil {
+		return nil
+	}
+	return f.SrcObjects
 }
 
 func (f *FirewallRule) GetSrcZones() []*NetworkZone {
@@ -21847,6 +21880,13 @@ func (f *FirewallRule) GetUid() *string {
 		return nil
 	}
 	return f.Uid
+}
+
+func (f *FirewallRule) GetUnresolved() []*UnresolvedCondition {
+	if f == nil {
+		return nil
+	}
+	return f.Unresolved
 }
 
 func (f *FirewallRule) GetVersion() *string {
@@ -21931,6 +21971,13 @@ func (f *FirewallRule) SetDirectionId(directionId *FirewallRuleDirectionId) {
 func (f *FirewallRule) SetDstIpRanges(dstIpRanges []Subnet) {
 	f.DstIpRanges = dstIpRanges
 	f.require(firewallRuleFieldDstIpRanges)
+}
+
+// SetDstObjects sets the DstObjects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetDstObjects(dstObjects []*FirewallObject) {
+	f.DstObjects = dstObjects
+	f.require(firewallRuleFieldDstObjects)
 }
 
 // SetDstZones sets the DstZones field and marks it as non-optional;
@@ -22024,11 +22071,25 @@ func (f *FirewallRule) SetSensitivity(sensitivity *string) {
 	f.require(firewallRuleFieldSensitivity)
 }
 
+// SetServiceObjects sets the ServiceObjects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetServiceObjects(serviceObjects []*FirewallObject) {
+	f.ServiceObjects = serviceObjects
+	f.require(firewallRuleFieldServiceObjects)
+}
+
 // SetSrcIpRanges sets the SrcIpRanges field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FirewallRule) SetSrcIpRanges(srcIpRanges []Subnet) {
 	f.SrcIpRanges = srcIpRanges
 	f.require(firewallRuleFieldSrcIpRanges)
+}
+
+// SetSrcObjects sets the SrcObjects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetSrcObjects(srcObjects []*FirewallObject) {
+	f.SrcObjects = srcObjects
+	f.require(firewallRuleFieldSrcObjects)
 }
 
 // SetSrcZones sets the SrcZones field and marks it as non-optional;
@@ -22050,6 +22111,13 @@ func (f *FirewallRule) SetType(type_ *string) {
 func (f *FirewallRule) SetUid(uid *string) {
 	f.Uid = uid
 	f.require(firewallRuleFieldUid)
+}
+
+// SetUnresolved sets the Unresolved field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FirewallRule) SetUnresolved(unresolved []*UnresolvedCondition) {
+	f.Unresolved = unresolved
+	f.require(firewallRuleFieldUnresolved)
 }
 
 // SetVersion sets the Version field and marks it as non-optional;
@@ -49527,6 +49595,148 @@ func (u *UnmannedSystemOperatingArea) String() string {
 // 3 - DynamicLocation
 // 99 - Other: The type is not mapped. See the <code>type</code> attribute, which contains a data source specific value.
 type UnmannedSystemOperatingAreaTypeId = int
+
+// A condition a firewall rule matches traffic by that the rule's other attributes do not fully describe, and why.
+var (
+	unresolvedConditionFieldField    = big.NewInt(1 << 0)
+	unresolvedConditionFieldReason   = big.NewInt(1 << 1)
+	unresolvedConditionFieldReasonId = big.NewInt(1 << 2)
+)
+
+type UnresolvedCondition struct {
+	// The attribute of the rule left out because of the condition, such as <code>src_ip_ranges</code>. Absent when the condition leaves none out and only narrows what the rule matches.
+	Field *string `json:"field,omitempty" url:"field,omitempty"`
+	// Why the condition is unresolved, normalized to the caption of <code>reason_id</code>. In the case of <code>Other</code>, it is defined by the source.
+	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
+	// The normalized reason the condition is unresolved.
+	ReasonId UnresolvedConditionReasonId `json:"reason_id" url:"reason_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UnresolvedCondition) GetField() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Field
+}
+
+func (u *UnresolvedCondition) GetReason() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Reason
+}
+
+func (u *UnresolvedCondition) GetReasonId() UnresolvedConditionReasonId {
+	if u == nil {
+		return 0
+	}
+	return u.ReasonId
+}
+
+func (u *UnresolvedCondition) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UnresolvedCondition) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnresolvedCondition) SetField(field *string) {
+	u.Field = field
+	u.require(unresolvedConditionFieldField)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnresolvedCondition) SetReason(reason *string) {
+	u.Reason = reason
+	u.require(unresolvedConditionFieldReason)
+}
+
+// SetReasonId sets the ReasonId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnresolvedCondition) SetReasonId(reasonId UnresolvedConditionReasonId) {
+	u.ReasonId = reasonId
+	u.require(unresolvedConditionFieldReasonId)
+}
+
+func (u *UnresolvedCondition) UnmarshalJSON(data []byte) error {
+	type unmarshaler UnresolvedCondition
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UnresolvedCondition(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = nil
+	return nil
+}
+
+func (u *UnresolvedCondition) MarshalJSON() ([]byte, error) {
+	type embed UnresolvedCondition
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UnresolvedCondition) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+// UnresolvedConditionReasonId is an enum, and the following values are allowed.
+// 0 - Unknown: The reason is unknown.
+// 1 - FQDN: The condition names a domain, whose addresses are looked up as traffic arrives.
+// 2 - Geolocation: The condition names a country, a continent or another geographic area.
+// 3 - DynamicObject: The condition names a set of addresses the source fills in at run time.
+// 4 - WildcardMask: The condition is an address with a mask that no CIDR can express.
+// 5 - DeviceOverride: The condition names an object whose value differs between the devices the rule applies to.
+// 6 - UnreadableObject: The condition names an object whose value could not be read.
+// 7 - SourcePort: The condition matches the port traffic comes from.
+// 8 - ICMPType: The condition matches an ICMP type or code.
+// 9 - Application: The condition matches the application traffic belongs to.
+// 10 - URL: The condition matches a URL or a category of URLs.
+// 11 - VLANTag: The condition matches a VLAN tag.
+// 12 - User: The condition matches a user or a group of users.
+// 13 - SecurityGroup: The condition matches a security group or a security group tag.
+// 14 - Zone: The condition names a network zone in a form that can't be mapped.
+// 15 - TimeRange: The rule applies only during a set time.
+// 16 - EmptyGroup: The condition names a group with no members.
+// 17 - OverrideNotChecked: The condition names an object whose value may differ between devices, and whether it does could not be checked.
+// 99 - Other: The reason is not mapped. See the <code>reason</code> attribute, which contains a data source specific value.
+type UnresolvedConditionReasonId = int
 
 // The Uniform Resource Locator (URL) object describes the characteristics of a URL.
 var (
