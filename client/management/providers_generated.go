@@ -6385,6 +6385,8 @@ func (c ChannelJoinBehavior) Ptr() *ChannelJoinBehavior {
 }
 
 // Configuration for a Claude Enterprise (claude.ai) organization as a chat provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-claude-chat-setup)
 var (
 	chatAnthropicClaudeFieldCredential     = big.NewInt(1 << 0)
 	chatAnthropicClaudeFieldOrganizationId = big.NewInt(1 << 1)
@@ -18779,6 +18781,8 @@ func (i IdentityPingOneDataset) Ptr() *IdentityPingOneDataset {
 }
 
 // Configuration for a Claude Enterprise (claude.ai) organization as an identity provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-claude-identity-setup)
 var (
 	identityAnthropicClaudeFieldCredential       = big.NewInt(1 << 0)
 	identityAnthropicClaudeFieldGroupsCredential = big.NewInt(1 << 1)
@@ -18898,6 +18902,8 @@ func (i *IdentityAnthropicClaude) String() string {
 }
 
 // Configuration for a Claude Console (Claude API) organization as an identity provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-platform-identity-setup)
 var (
 	identityAnthropicPlatformFieldCredential = big.NewInt(1 << 0)
 	identityAnthropicPlatformFieldUrl        = big.NewInt(1 << 1)
@@ -27259,6 +27265,8 @@ type ProviderConfig struct {
 	// Configuration for a mock Tenable Cloud Assets provider
 	AssetsTenableCloudMock *AssetsTenableCloudMock
 	// Configuration for a Claude Enterprise (claude.ai) organization as a chat provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-claude-chat-setup)
 	ChatAnthropicClaude *ChatAnthropicClaude
 	// Configuration for Microsoft 365 Copilot.
 	//
@@ -27413,8 +27421,12 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/secureframe-grc-setup)
 	GrcSecureframe *GrcSecureframe
 	// Configuration for a Claude Enterprise (claude.ai) organization as an identity provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-claude-identity-setup)
 	IdentityAnthropicClaude *IdentityAnthropicClaude
 	// Configuration for a Claude Console (Claude API) organization as an identity provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/anthropic-platform-identity-setup)
 	IdentityAnthropicPlatform *IdentityAnthropicPlatform
 	// Configuration for Ashby Identity.
 	//
