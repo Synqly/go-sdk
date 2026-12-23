@@ -2599,6 +2599,8 @@ func (a *AssetsClarotyXdome) String() string {
 }
 
 // Configuration for CrowdStrike Falcon as an Assets Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-assets-setup)
 var (
 	assetsCrowdStrikeFieldCredential = big.NewInt(1 << 0)
 	assetsCrowdStrikeFieldUrl        = big.NewInt(1 << 1)
@@ -3215,6 +3217,8 @@ func (a *AssetsIvantiNeuronsMock) String() string {
 }
 
 // Configuration for the JupiterOne Assets Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/jupiterone-assets-setup)
 var (
 	assetsJupiterOneFieldAccountId  = big.NewInt(1 << 0)
 	assetsJupiterOneFieldCredential = big.NewInt(1 << 1)
@@ -3764,6 +3768,8 @@ func (a *AssetsOrca) String() string {
 }
 
 // Configuration for Qualys Cloud Platform as an Assets Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/qualys-assets-setup)
 var (
 	assetsQualysCloudFieldCredential = big.NewInt(1 << 0)
 	assetsQualysCloudFieldUrl        = big.NewInt(1 << 1)
@@ -4157,6 +4163,8 @@ func (a *AssetsServiceNowMock) String() string {
 }
 
 // Configuration for the Sevco Assets Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/sevco-asset-setup)
 var (
 	assetsSevcoFieldCredential = big.NewInt(1 << 0)
 	assetsSevcoFieldUrl        = big.NewInt(1 << 1)
@@ -6971,6 +6979,8 @@ func (c *ChatMicrosoftTeams) String() string {
 }
 
 // Configuration for a ChatGPT Enterprise or Edu workspace as a chat provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-chatgpt-chat-setup)
 var (
 	chatOpenAiChatGptFieldCredential  = big.NewInt(1 << 0)
 	chatOpenAiChatGptFieldUrl         = big.NewInt(1 << 1)
@@ -8456,6 +8466,8 @@ func (c *CloudSecurityAwsEvents) validate() error {
 }
 
 // Configuration for the CrowdStrike Cloud Security Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-cloudsecurity-setup)
 var (
 	cloudSecurityCrowdStrikeFieldCredential = big.NewInt(1 << 0)
 	cloudSecurityCrowdStrikeFieldUrl        = big.NewInt(1 << 1)
@@ -8643,6 +8655,8 @@ func (c *CloudSecurityCrowdStrikeMock) String() string {
 }
 
 // Configuration for the Microsoft Defender for Cloud Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defender-cloud-setup)
 var (
 	cloudSecurityDefenderFieldCredential     = big.NewInt(1 << 0)
 	cloudSecurityDefenderFieldSubscriptionId = big.NewInt(1 << 1)
@@ -9486,6 +9500,8 @@ func (c *CloudSecurityUpwind) String() string {
 }
 
 // Configuration for the Wiz Cloud Security Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/wiz-cloudsecurity-setup)
 var (
 	cloudSecurityWizFieldApiEndpointUrl = big.NewInt(1 << 0)
 	cloudSecurityWizFieldCredential     = big.NewInt(1 << 1)
@@ -12305,6 +12321,8 @@ func (e *EdrDefender) String() string {
 }
 
 // Configuration for ESET Connect as a EDR Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/eset-edr-setup)
 var (
 	edrEsetConnectFieldCredential = big.NewInt(1 << 0)
 	edrEsetConnectFieldRegion     = big.NewInt(1 << 1)
@@ -13116,6 +13134,8 @@ func (e *EdrTanium) String() string {
 }
 
 // Configuration for Trellix ePolicy Orchestrator as an EDR provider. A tenant with only the Trellix EDR product enabled cannot use ePO-backed device queries.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/trellix-edr-setup)
 var (
 	edrTrellixFieldApiKey     = big.NewInt(1 << 0)
 	edrTrellixFieldCredential = big.NewInt(1 << 1)
@@ -13253,6 +13273,8 @@ func (e *EdrTrellix) String() string {
 }
 
 // Configuration for Trellix Endpoint Security (ENS) via ePolicy Orchestrator. Use this provider for tenants running Trellix ENS rather than the Trellix EDR product.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/trellix-ens-edr-setup)
 var (
 	edrTrellixEnsFieldApiKey     = big.NewInt(1 << 0)
 	edrTrellixEnsFieldCredential = big.NewInt(1 << 1)
@@ -14597,6 +14619,8 @@ func (e *EmailSecurityMimecastCloudGatewayMock) String() string {
 }
 
 // Configuration for Microsoft 365 Management Activity as an Email Security provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/microsoft-365-management-activity-emailsecurity-setup)
 var (
 	emailSecurityO365ManagementActivityFieldCloud      = big.NewInt(1 << 0)
 	emailSecurityO365ManagementActivityFieldCredential = big.NewInt(1 << 1)
@@ -17095,6 +17119,8 @@ func (g *GoogleServiceAccountCredential) validate() error {
 }
 
 // Configuration for Drata as a GRC provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/drata-grc-setup)
 var (
 	grcDrataFieldCredential = big.NewInt(1 << 0)
 	grcDrataFieldRegion     = big.NewInt(1 << 1)
@@ -19786,6 +19812,8 @@ func (i *IdentityAwsIam) String() string {
 }
 
 // Configuration for CrowdStrike Falcon Identity Protection.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-identity-setup)
 var (
 	identityCrowdStrikeFieldCredential = big.NewInt(1 << 0)
 	identityCrowdStrikeFieldUrl        = big.NewInt(1 << 1)
@@ -20938,6 +20966,8 @@ func (i *IdentityOktaMock) String() string {
 }
 
 // Configuration for a ChatGPT Enterprise or Edu workspace as an identity provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-chatgpt-identity-setup)
 var (
 	identityOpenAiChatGptFieldCredential  = big.NewInt(1 << 0)
 	identityOpenAiChatGptFieldUrl         = big.NewInt(1 << 1)
@@ -21057,6 +21087,8 @@ func (i *IdentityOpenAiChatGpt) String() string {
 }
 
 // Configuration for an OpenAI API platform organization as an identity provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-platform-identity-setup)
 var (
 	identityOpenAiPlatformFieldCredential = big.NewInt(1 << 0)
 	identityOpenAiPlatformFieldUrl        = big.NewInt(1 << 1)
@@ -28164,6 +28196,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/claroty-asset-setup)
 	AssetsClarotyXdome *AssetsClarotyXdome
 	// Configuration for CrowdStrike Falcon as an Assets Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-assets-setup)
 	AssetsCrowdstrike *AssetsCrowdStrike
 	// Configuration for a mocked CrowdStrike Falcon as an Assets Provider
 	AssetsCrowdstrikeMock *AssetsCrowdStrikeMock
@@ -28180,6 +28214,8 @@ type ProviderConfig struct {
 	// Configuration for a mocked Ivanti Neurons as an Assets Provider
 	AssetsIvantiNeuronsMock *AssetsIvantiNeuronsMock
 	// Configuration for the JupiterOne Assets Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/jupiterone-assets-setup)
 	AssetsJupiterone *AssetsJupiterOne
 	// Configuration for Lansweeper as an asset management provider.
 	//
@@ -28194,6 +28230,8 @@ type ProviderConfig struct {
 	// Configuration for Orca Security as an Assets Provider.
 	AssetsOrca *AssetsOrca
 	// Configuration for Qualys Cloud Platform as an Assets Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/qualys-assets-setup)
 	AssetsQualysCloud *AssetsQualysCloud
 	// Configuration for a mock Qualys Cloud Platform as an Assets Provider
 	AssetsQualysCloudMock *AssetsQualysCloudMock
@@ -28204,6 +28242,8 @@ type ProviderConfig struct {
 	// Configuration for a mocked ServiceNow as an Assets Provider
 	AssetsServicenowMock *AssetsServiceNowMock
 	// Configuration for the Sevco Assets Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/sevco-asset-setup)
 	AssetsSevco *AssetsSevco
 	// Configuration for a mocked Sevco Assets Provider
 	AssetsSevcoMock *AssetsSevcoMock
@@ -28232,6 +28272,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/teams-chat-setup)
 	ChatMicrosoftTeams *ChatMicrosoftTeams
 	// Configuration for a ChatGPT Enterprise or Edu workspace as a chat provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-chatgpt-chat-setup)
 	ChatOpenaiChatgpt *ChatOpenAiChatGpt
 	// Configuration for Slack.
 	//
@@ -28246,10 +28288,14 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/aws-eventbridge-sqs-setup)
 	CloudsecurityAwseventbridgesqs *CloudSecurityAwsEventBridgeSqs
 	// Configuration for the CrowdStrike Cloud Security Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-cloudsecurity-setup)
 	CloudsecurityCrowdstrike *CloudSecurityCrowdStrike
 	// Configuration for a mock CrowdStrike Cloud Security Provider
 	CloudsecurityCrowdstrikeMock *CloudSecurityCrowdStrikeMock
 	// Configuration for the Microsoft Defender for Cloud Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defender-cloud-setup)
 	CloudsecurityDefender *CloudSecurityDefender
 	// Configuration for the Google Security Command Center Cloud Security Provider.
 	//
@@ -28272,6 +28318,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/upwind-setup)
 	CloudsecurityUpwind *CloudSecurityUpwind
 	// Configuration for the Wiz Cloud Security Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/wiz-cloudsecurity-setup)
 	CloudsecurityWiz *CloudSecurityWiz
 	// Configuration for Synqly Custom Provider.
 	CustomSynqly *CustomSynqly
@@ -28290,6 +28338,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defender-setup)
 	EdrDefender *EdrDefender
 	// Configuration for ESET Connect as a EDR Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/eset-edr-setup)
 	EdrEsetConnect *EdrEsetConnect
 	// Configuration for Huntress Managed EDR.
 	//
@@ -28316,8 +28366,12 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/tanium-setup)
 	EdrTanium *EdrTanium
 	// Configuration for Trellix ePolicy Orchestrator as an EDR provider. A tenant with only the Trellix EDR product enabled cannot use ePO-backed device queries.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/trellix-edr-setup)
 	EdrTrellix *EdrTrellix
 	// Configuration for Trellix Endpoint Security (ENS) via ePolicy Orchestrator. Use this provider for tenants running Trellix ENS rather than the Trellix EDR product.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/trellix-ens-edr-setup)
 	EdrTrellixEns *EdrTrellixEns
 	// Configuration for Microsoft Defender for Office 365.
 	//
@@ -28340,6 +28394,8 @@ type ProviderConfig struct {
 	// Configuration for [MOCK] Mimecast Cloud Gateway.
 	EmailsecurityMimecastCloudGatewayMock *EmailSecurityMimecastCloudGatewayMock
 	// Configuration for Microsoft 365 Management Activity as an Email Security provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/microsoft-365-management-activity-emailsecurity-setup)
 	EmailsecurityO365ManagementActivity *EmailSecurityO365ManagementActivity
 	// Configuration for Sublime Security as an email security provider.
 	//
@@ -28370,6 +28426,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/ninjaone-endpointmanagement-setup)
 	EndpointmanagementNinjaone *EndpointmanagementNinjaone
 	// Configuration for Drata as a GRC provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/drata-grc-setup)
 	GrcDrata *GrcDrata
 	// Configuration for Secureframe as a GRC provider.
 	//
@@ -28392,6 +28450,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/aws-iam-identity-setup)
 	IdentityAwsIam *IdentityAwsIam
 	// Configuration for CrowdStrike Falcon Identity Protection.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/crowdstrike-identity-setup)
 	IdentityCrowdstrike *IdentityCrowdStrike
 	// Configuration for [MOCK] CrowdStrike Falcon Identity Protection.
 	IdentityCrowdstrikeMock *IdentityCrowdStrikeMock
@@ -28426,8 +28486,12 @@ type ProviderConfig struct {
 	// Configuration for [MOCK] Okta Identity.
 	IdentityOktaMock *IdentityOktaMock
 	// Configuration for a ChatGPT Enterprise or Edu workspace as an identity provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-chatgpt-identity-setup)
 	IdentityOpenaiChatgpt *IdentityOpenAiChatGpt
 	// Configuration for an OpenAI API platform organization as an identity provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/openai-platform-identity-setup)
 	IdentityOpenaiPlatform *IdentityOpenAiPlatform
 	// Configuration for PingOne Cloud Platform.
 	//
@@ -28497,12 +28561,16 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/knowbe4-securityawareness-setup)
 	SecurityawarenessKnowbe4 *SecurityAwarenessKnowBe4
 	// Configuration for Mimecast Cloud Gateway as a security awareness provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/mimecast-cloud-gateway-securityawareness-setup)
 	SecurityawarenessMimecastCloudGateway *SecurityAwarenessMimecastCloudGateway
 	// Configuration for Amazon Security Lake as a SIEM provider.
 	//
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/amazonsecuritylake-siem-setup)
 	SiemAmazonSecurityLake *SiemAmazonSecurityLake
 	// Configuration for Artemis Security AI SIEM.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/artemis-siem-setup)
 	SiemArtemis *SiemArtemis
 	// Configuration for CrowdStrike Falcon® Next-Gen SIEM.
 	//
@@ -28581,6 +28649,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/azure-monitor-logs)
 	SinkAzureMonitorLogs *SinkAzureMonitorLogs
 	// Configuration for Cribl Stream as a Sink provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/cribl-sink-setup)
 	SinkCribl *SinkCribl
 	// Configuration for CrowdStrike Falcon® Next-Gen SIEM (HEC).
 	//
@@ -28679,6 +28749,8 @@ type ProviderConfig struct {
 	// Configuration for the Freshservice ticketing provider.
 	TicketingFreshservice *TicketingFreshservice
 	// Configuration for GitHub Issues as a ticketing provider.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/github-ticketing-setup)
 	TicketingGithub *TicketingGitHub
 	// Configuration for the Ivanti Neurons Ticketing Provider
 	//
@@ -28745,8 +28817,12 @@ type ProviderConfig struct {
 	// Configuration for [MOCK] CrowdStrike Falcon® Spotlight.
 	VulnerabilitiesCrowdstrikeMock *VulnerabilitiesCrowdStrikeMock
 	// Configuration for Microsoft Defender for Endpoint.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defender-vulnerabilities-setup)
 	VulnerabilitiesDefender *VulnerabilitiesDefender
 	// Configuration for Microsoft Defender External Attack Surface Management.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defendereasm-vulnerabilities-setup)
 	VulnerabilitiesDefenderEasm *VulnerabilitiesDefenderEasm
 	// Configuration for Horizon3 NodeZero as a Vulnerabilities Provider
 	//
@@ -28763,6 +28839,8 @@ type ProviderConfig struct {
 	// Configuration for Orca Security as a Vulnerabilities Provider.
 	VulnerabilitiesOrca *VulnerabilitiesOrca
 	// Configuration for Pentera as a Vulnerabilities Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/pentera-vulnerabilities-setup)
 	VulnerabilitiesPentera *VulnerabilitiesPentera
 	// Configuration for Qualys Vulnerability Management, Detection & Response (VMDR).
 	//
@@ -28779,6 +28857,8 @@ type ProviderConfig struct {
 	// Configuration for ServiceNow USEM.
 	VulnerabilitiesServicenowUsem *VulnerabilitiesServiceNowUsem
 	// Configuration for ServiceNow Vulnerability Response.
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/servicenow-vulnerability-setup)
 	VulnerabilitiesServicenowVr *VulnerabilitiesServiceNow
 	// Configuration for Tanium Vulnerability Management.
 	//
@@ -28799,6 +28879,8 @@ type ProviderConfig struct {
 	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/tenable-sc-vulns-setup)
 	VulnerabilitiesTenableSc *VulnerabilitiesTenableSc
 	// Configuration for the Wiz Vulnerabilities Provider
+	//
+	// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/wiz-vulnerability-setup)
 	VulnerabilitiesWiz *VulnerabilitiesWiz
 
 	rawJSON json.RawMessage
@@ -35282,6 +35364,8 @@ func (s *SiemAmazonSecurityLake) String() string {
 }
 
 // Configuration for Artemis Security AI SIEM.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/artemis-siem-setup)
 var (
 	siemArtemisFieldCredential = big.NewInt(1 << 0)
 	siemArtemisFieldUrl        = big.NewInt(1 << 1)
@@ -37847,6 +37931,8 @@ func (s *SecurityAwarenessKnowBe4) String() string {
 }
 
 // Configuration for Mimecast Cloud Gateway as a security awareness provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/mimecast-cloud-gateway-securityawareness-setup)
 var (
 	securityAwarenessMimecastCloudGatewayFieldApiGateway = big.NewInt(1 << 0)
 	securityAwarenessMimecastCloudGatewayFieldCredential = big.NewInt(1 << 1)
@@ -39739,6 +39825,8 @@ func (s *SinkAzureMonitorLogs) String() string {
 }
 
 // Configuration for Cribl Stream as a Sink provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/cribl-sink-setup)
 var (
 	sinkCriblFieldCredential      = big.NewInt(1 << 0)
 	sinkCriblFieldTlsVerification = big.NewInt(1 << 1)
@@ -46031,6 +46119,8 @@ func (t *TicketingFreshservice) String() string {
 }
 
 // Configuration for GitHub Issues as a ticketing provider.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/github-ticketing-setup)
 var (
 	ticketingGitHubFieldCredential = big.NewInt(1 << 0)
 	ticketingGitHubFieldRepository = big.NewInt(1 << 1)
@@ -50093,6 +50183,8 @@ func (v *VulnerabilitiesCrowdStrikeMock) String() string {
 }
 
 // Configuration for Microsoft Defender for Endpoint.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defender-vulnerabilities-setup)
 var (
 	vulnerabilitiesDefenderFieldCredential = big.NewInt(1 << 0)
 	vulnerabilitiesDefenderFieldTenantId   = big.NewInt(1 << 1)
@@ -50212,6 +50304,8 @@ func (v *VulnerabilitiesDefender) String() string {
 }
 
 // Configuration for Microsoft Defender External Attack Surface Management.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/defendereasm-vulnerabilities-setup)
 var (
 	vulnerabilitiesDefenderEasmFieldCredential     = big.NewInt(1 << 0)
 	vulnerabilitiesDefenderEasmFieldRegion         = big.NewInt(1 << 1)
@@ -50848,6 +50942,8 @@ func (v *VulnerabilitiesOrca) String() string {
 }
 
 // Configuration for Pentera as a Vulnerabilities Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/pentera-vulnerabilities-setup)
 var (
 	vulnerabilitiesPenteraFieldCredential    = big.NewInt(1 << 0)
 	vulnerabilitiesPenteraFieldSkipTlsVerify = big.NewInt(1 << 1)
@@ -51346,6 +51442,8 @@ func (v *VulnerabilitiesRapid7InsightCloudMock) String() string {
 }
 
 // Configuration for ServiceNow Vulnerability Response.
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/servicenow-vulnerability-setup)
 var (
 	vulnerabilitiesServiceNowFieldCredential  = big.NewInt(1 << 0)
 	vulnerabilitiesServiceNowFieldOauthScopes = big.NewInt(1 << 1)
@@ -52068,6 +52166,8 @@ func (v *VulnerabilitiesTenableSc) String() string {
 }
 
 // Configuration for the Wiz Vulnerabilities Provider
+//
+// [Configuration guide](https://docs.synqly.com/guides/provider-configuration/wiz-vulnerability-setup)
 var (
 	vulnerabilitiesWizFieldApiEndpointUrl = big.NewInt(1 << 0)
 	vulnerabilitiesWizFieldCredential     = big.NewInt(1 << 1)
